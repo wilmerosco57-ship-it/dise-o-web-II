@@ -1,0 +1,293 @@
+:root {
+  --nav-color-1: #0284c7;
+  --nav-color-2: #0f766e;
+}
+
+/* =========================================================
+   1. ESCALADO REAL DE FUENTE EN TODA LA INTERFAZ (A / A+ / A++)
+   ========================================================= */
+html {
+  font-size: 16px;
+  transition: font-size 0.2s ease;
+}
+html.fuente-grande {
+  font-size: 19px !important;
+}
+html.fuente-extra-grande {
+  font-size: 22px !important;
+}
+
+/* =========================================================
+   2. MODO LECTURA FÁCIL (ESPACIADO Y TIPOGRAFÍA CLARA)
+   ========================================================= */
+body.lectura-facil,
+body.lectura-facil p,
+body.lectura-facil a,
+body.lectura-facil span,
+body.lectura-facil label,
+body.lectura-facil td,
+body.lectura-facil th,
+body.lectura-facil li {
+  letter-spacing: 0.08em !important;
+  word-spacing: 0.18em !important;
+  line-height: 1.9 !important;
+}
+
+/* =========================================================
+   3. MODO ALTO CONTRASTE (BAJA VISIÓN)
+   ========================================================= */
+body.alto-contraste,
+body.alto-contraste .content-wrapper,
+body.alto-contraste section,
+body.alto-contraste .card,
+body.alto-contraste .modal-content,
+body.alto-contraste .bg-light,
+body.alto-contraste .bg-white {
+  background-color: #000000 !important;
+  color: #ffff00 !important;
+  border-color: #ffff00 !important;
+}
+
+body.alto-contraste .header-corporativo-moose,
+body.alto-contraste .main-sidebar,
+body.alto-contraste .navbar,
+body.alto-contraste footer {
+  background: #000000 !important;
+  border-bottom: 2px solid #ffff00 !important;
+}
+
+body.alto-contraste h1,
+body.alto-contraste h2,
+body.alto-contraste h3,
+body.alto-contraste h4,
+body.alto-contraste h5,
+body.alto-contraste p,
+body.alto-contraste a,
+body.alto-contraste label,
+body.alto-contraste td,
+body.alto-contraste th {
+  color: #ffff00 !important;
+}
+
+/* =========================================================
+   4. HEADER Y BARRA LATERAL CON PALETA DE COLORES DINÁMICA
+   ========================================================= */
+.header-corporativo-moose {
+  background: linear-gradient(90deg, var(--nav-color-1) 0%, var(--nav-color-2) 100%) !important;
+  color: #ffffff;
+  z-index: 1030;
+  transition: background 0.3s ease;
+}
+
+.main-sidebar {
+  background-color: var(--nav-color-2) !important;
+  transition: background-color 0.3s ease;
+}
+
+.header-corporativo-moose .navbar {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.header-corporativo-moose .nav-link {
+  color: rgba(255, 255, 255, 0.92) !important;
+  font-weight: 600;
+  font-size: 0.95rem;
+  white-space: nowrap !important;
+  padding: 0.5rem 0.65rem !important;
+  position: relative;
+  transition: color 0.2s ease;
+}
+
+.header-corporativo-moose .nav-link:hover,
+.header-corporativo-moose .nav-link.activo-nav {
+  color: #ffffff !important;
+}
+
+.header-corporativo-moose .nav-link.activo-nav::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 15%;
+  width: 70%;
+  height: 3px;
+  background-color: #f59e0b;
+  border-radius: 2px;
+}
+
+.header-corporativo-moose .btn {
+  white-space: nowrap !important;
+}
+
+.swatch-color {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  cursor: pointer;
+  display: inline-block;
+  margin: 0 3px;
+  transition: transform 0.15s ease;
+}
+.swatch-color:hover {
+  transform: scale(1.2);
+}
+
+/* =========================================================
+   5. CARRUSEL ROTATIVO, CASILLAS Y TARJETAS MULTIMEDIA
+   ========================================================= */
+.carousel-moose .carousel-item {
+  height: 500px;
+  background-color: #0f172a;
+}
+
+.carousel-moose .carousel-item img {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  opacity: 0.42;
+  transition: transform 6s ease;
+}
+
+.carousel-moose .carousel-item.active img {
+  transform: scale(1.06);
+}
+
+.carousel-caption-moose {
+  bottom: 18%;
+  z-index: 10;
+}
+
+.casilla-moose {
+  border-radius: 14px;
+  border-top: 4px solid var(--nav-color-2);
+  transition: all 0.3s ease;
+  background: #ffffff;
+}
+
+.casilla-moose:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12) !important;
+  border-top-color: #f59e0b;
+}
+
+.contador-box {
+  background: linear-gradient(135deg, var(--nav-color-1), var(--nav-color-2)) !important;
+  color: #ffffff;
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+
+.card-recurso {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.card-recurso:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.btn-accion-tabla {
+  margin: 0 2px;
+  padding: 0.25rem 0.5rem;
+}
+
+/* =========================================================
+   6. MODALES 100% RESPONSIVOS (BOTONES SIEMPRE VISIBLES)
+   ========================================================= */
+.modal-body-scroll {
+  max-height: 68vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+@media (max-width: 576px) {
+  .modal-body-scroll {
+    max-height: 62vh;
+  }
+  .carousel-moose .carousel-item {
+    height: 400px;
+  }
+  .carousel-caption-moose h1,
+  .carousel-caption-moose h2 {
+    font-size: 1.75rem;
+  }
+}
+
+/* =========================================================
+   CORRECCIÓN DE POSICIÓN BARRA ACCESIBILIDAD VS SIDEBAR
+   ========================================================= */
+#barraAccesibilidadMoose {
+  position: sticky;
+  top: 0;
+  z-index: 1050 !important;
+  min-height: 38px;
+}
+
+.wrapper .main-sidebar {
+  top: 38px !important;
+  height: calc(100vh - 38px) !important;
+}
+
+@media (max-width: 767.98px) {
+  .wrapper .main-sidebar {
+    top: 0 !important;
+    height: 100vh !important;
+    z-index: 1060 !important;
+  }
+}
+
+/* =========================================================
+   CALENDARIO MODERNO MOOSE (FULLCALENDAR ESTILIZADO)
+   ========================================================= */
+#calendarioMoose {
+  --fc-border-color: #e2e8f0;
+  --fc-today-bg-color: rgba(15, 118, 110, 0.08);
+  --fc-page-bg-color: #ffffff;
+  font-family: inherit;
+}
+
+#calendarioMoose .fc-toolbar-title {
+  font-size: 1.15rem !important;
+  font-weight: 700 !important;
+  color: #1e293b;
+  text-transform: capitalize;
+}
+
+#calendarioMoose .fc-button-primary {
+  background-color: #0f766e !important;
+  border-color: #0f766e !important;
+  border-radius: 8px !important;
+  font-weight: 600 !important;
+  text-transform: capitalize;
+  box-shadow: 0 2px 6px rgba(15, 118, 110, 0.2);
+}
+
+#calendarioMoose .fc-button-primary:hover,
+#calendarioMoose .fc-button-primary.fc-button-active {
+  background-color: #0284c7 !important;
+  border-color: #0284c7 !important;
+}
+
+#calendarioMoose .fc-timegrid-event,
+#calendarioMoose .fc-daygrid-event {
+  border-radius: 8px !important;
+  border: none !important;
+  border-left: 4px solid rgba(255, 255, 255, 0.85) !important;
+  padding: 3px 6px !important;
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+#calendarioMoose .fc-timegrid-event:hover,
+#calendarioMoose .fc-daygrid-event:hover {
+  transform: scale(1.015);
+}
+
+.modal-content {
+  border-radius: 14px !important;
+  overflow: hidden;
+}

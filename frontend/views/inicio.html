@@ -1,0 +1,190 @@
+<!-- 1. CARRUSEL ROTATIVO DE PORTADA -->
+<div id="carruselPortadaMoose" class="carousel slide carousel-fade carousel-moose" data-ride="carousel" data-interval="4500">
+  <ol class="carousel-indicators">
+    <li data-target="#carruselPortadaMoose" data-slide-to="0" class="active"></li>
+    <li data-target="#carruselPortadaMoose" data-slide-to="1"></li>
+    <li data-target="#carruselPortadaMoose" data-slide-to="2"></li>
+  </ol>
+  <div class="carousel-inner">
+    <div class="carousel-item active">
+      <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=1400" alt="Entrenamiento Integral MOOSE">
+      <div class="carousel-caption carousel-caption-moose text-left container">
+        <span class="badge badge-warning px-3 py-2 mb-2 text-uppercase">ODS 3 • Salud y Bienestar Integral</span>
+        <h1 class="display-4 font-weight-bold">Transformamos tu Salud Física y Mental</h1>
+        <p class="lead col-lg-8 px-0">Plataforma inclusiva con entrenadores certificados, planes nutricionales personalizados y seguimiento diario para todas las edades.</p>
+        <div class="mt-3">
+          <button class="btn btn-warning btn-lg font-weight-bold shadow mr-2 mb-2" data-toggle="modal" data-target="#modalRegistroCliente">
+            <i class="fas fa-clipboard-list mr-2"></i>Crear mi Ficha Técnica
+          </button>
+          <button class="btn btn-outline-light btn-lg mb-2" onclick="window.cargarSeccionPublica('servicios')">
+            <i class="fas fa-arrow-right mr-2"></i>Ver Programas
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="carousel-item">
+      <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=1400" alt="Inclusión sin Barreras">
+      <div class="carousel-caption carousel-caption-moose text-left container">
+        <span class="badge badge-info px-3 py-2 mb-2 text-uppercase">Inclusión sin Barreras</span>
+        <h2 class="display-4 font-weight-bold">Niños, Jóvenes, Adultos y Tercera Edad</h2>
+        <p class="lead col-lg-8 px-0">Adaptamos cada rutina según tus lesiones, movilidad y disponibilidad horaria.</p>
+      </div>
+    </div>
+    <div class="carousel-item">
+      <img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=1400" alt="Salud Mental y Mindfulness">
+      <div class="carousel-caption carousel-caption-moose text-left container">
+        <span class="badge badge-success px-3 py-2 mb-2 text-uppercase">Equilibrio Cuerpo y Mente</span>
+        <h2 class="display-4 font-weight-bold">Monitoreo Continuo con tu Entrenador</h2>
+        <p class="lead col-lg-8 px-0">Registra tu evolución en nuestra bitácora digital y recibe retroalimentación profesional.</p>
+      </div>
+    </div>
+  </div>
+  <a class="carousel-control-prev" href="#carruselPortadaMoose" role="button" data-slide="prev">
+    <span class="carousel-control-prev-icon"></span>
+  </a>
+  <a class="carousel-control-next" href="#carruselPortadaMoose" role="button" data-slide="next">
+    <span class="carousel-control-next-icon"></span>
+  </a>
+</div>
+
+<!-- 2. CONTADORES ANIMADOS -->
+<section class="py-4 bg-white border-bottom shadow-sm">
+  <div class="container">
+    <div class="row text-center">
+      <div class="col-md-3 col-6 mb-2">
+        <div class="contador-box">
+          <h2 class="font-weight-bold mb-0"><span class="contador-num" data-target="18">0</span>+</h2>
+          <small class="text-uppercase">Clientes Activos</small>
+        </div>
+      </div>
+      <div class="col-md-3 col-6 mb-2">
+        <div class="contador-box">
+          <h2 class="font-weight-bold mb-0"><span class="contador-num" data-target="10">0</span></h2>
+          <small class="text-uppercase">Entrenadores Certificados</small>
+        </div>
+      </div>
+      <div class="col-md-3 col-6 mb-2">
+        <div class="contador-box">
+          <h2 class="font-weight-bold mb-0"><span class="contador-num" data-target="100">0</span>%</h2>
+          <small class="text-uppercase">Accesibilidad ODS 3</small>
+        </div>
+      </div>
+      <div class="col-md-3 col-6 mb-2">
+        <div class="contador-box">
+          <h2 class="font-weight-bold mb-0"><span class="contador-num" data-target="3">0</span></h2>
+          <small class="text-uppercase">Sedes La Paz y El Alto</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. VISTA PREVIA: QUIÉNES SOMOS -->
+<section class="py-5 bg-light">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-5 mb-3">
+        <img src="https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?w=800" class="img-fluid rounded shadow" alt="Quiénes Somos">
+      </div>
+      <div class="col-lg-7">
+        <span class="badge badge-success px-3 py-1 mb-2">SOBRE NOSOTROS</span>
+        <h2 class="font-weight-bold">Salud Integral Inclusiva para Todas las Edades</h2>
+        <p class="text-muted">
+          En <strong>MOOSE</strong> combinamos entrenamiento físico adaptado, nutrición clínica y bienestar emocional bajo el enfoque del <strong>ODS 3</strong>, acompañando desde niños hasta adultos mayores.
+        </p>
+        <button class="btn btn-outline-success font-weight-bold" onclick="window.cargarSeccionPublica('nosotros')">
+          Ver más sobre Nosotros <i class="fas fa-arrow-right ml-1"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. VISTA PREVIA: SERVICIOS DESTACADOS -->
+<section class="py-5 bg-white">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+      <div>
+        <span class="text-teal font-weight-bold text-uppercase">Áreas de Atención</span>
+        <h2 class="font-weight-bold mb-0">Nuestros Servicios Principales</h2>
+      </div>
+      <button class="btn btn-success btn-sm mt-2 mt-md-0" onclick="window.cargarSeccionPublica('servicios')">
+        Ver todos los Servicios <i class="fas fa-arrow-right ml-1"></i>
+      </button>
+    </div>
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <div class="card casilla-moose h-100 p-4 shadow-sm">
+          <i class="fas fa-dumbbell fa-2x text-teal mb-3"></i>
+          <h5 class="font-weight-bold">Entrenamiento Personalizado</h5>
+          <p class="text-muted small mb-0">Asignación de entrenador especialista según tu ficha técnica y horarios.</p>
+        </div>
+      </div>
+      <div class="col-md-4 mb-3">
+        <div class="card casilla-moose h-100 p-4 shadow-sm">
+          <i class="fas fa-brain fa-2x text-info mb-3"></i>
+          <h5 class="font-weight-bold">Salud Mental y Mindfulness</h5>
+          <p class="text-muted small mb-0">Control de estrés, respiración consciente y seguimiento emocional diario.</p>
+        </div>
+      </div>
+      <div class="col-md-4 mb-3">
+        <div class="card casilla-moose h-100 p-4 shadow-sm">
+          <i class="fas fa-apple-alt fa-2x text-success mb-3"></i>
+          <h5 class="font-weight-bold">Nutrición y Rehabilitación</h5>
+          <p class="text-muted small mb-0">Planes alimenticios sin alergias y rutinas seguras para tercera edad.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. VISTA PREVIA: ESPECIALISTAS, PLANES, MULTIMEDIA Y SEDES -->
+<section class="py-5 bg-light border-top">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-6 col-lg-3 mb-4">
+        <div class="card casilla-moose h-100 p-4 shadow-sm text-center">
+          <i class="fas fa-user-tie fa-3x text-primary mb-3"></i>
+          <h5 class="font-weight-bold">Especialistas</h5>
+          <p class="text-muted small flex-grow-1">Conoce a nuestros 10 entrenadores certificados en fuerza, yoga y rehabilitación.</p>
+          <button class="btn btn-outline-primary btn-sm" onclick="window.cargarSeccionPublica('especialistas')">
+            Ver más <i class="fas fa-chevron-right ml-1"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3 mb-4">
+        <div class="card casilla-moose h-100 p-4 shadow-sm text-center">
+          <i class="fas fa-layer-group fa-3x text-warning mb-3"></i>
+          <h5 class="font-weight-bold">Planes y Modalidades</h5>
+          <p class="text-muted small flex-grow-1">Opciones Virtual, Híbrida, Infantil y Tercera Edad adaptadas a tu ritmo.</p>
+          <button class="btn btn-outline-warning text-dark font-weight-bold btn-sm" onclick="window.cargarSeccionPublica('planes')">
+            Ver más <i class="fas fa-chevron-right ml-1"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3 mb-4">
+        <div class="card casilla-moose h-100 p-4 shadow-sm text-center">
+          <i class="fas fa-play-circle fa-3x text-danger mb-3"></i>
+          <h5 class="font-weight-bold">Videos y Guías</h5>
+          <p class="text-muted small flex-grow-1">Explora nuestra galería audiovisual de ejercicios adaptados y lectura fácil.</p>
+          <button class="btn btn-outline-danger btn-sm" onclick="window.cargarSeccionPublica('multimedia')">
+            Ver más <i class="fas fa-chevron-right ml-1"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3 mb-4">
+        <div class="card casilla-moose h-100 p-4 shadow-sm text-center">
+          <i class="fas fa-map-marked-alt fa-3x text-teal mb-3"></i>
+          <h5 class="font-weight-bold">Sedes y Testimonios</h5>
+          <p class="text-muted small flex-grow-1">Ubica nuestras sedes en La Paz y El Alto o lee experiencias reales.</p>
+          <button class="btn btn-outline-success btn-sm" onclick="window.cargarSeccionPublica('sedes')">
+            Ver más <i class="fas fa-chevron-right ml-1"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

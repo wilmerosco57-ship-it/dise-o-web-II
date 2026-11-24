@@ -1,0 +1,55 @@
+<header class="header-corporativo-moose shadow-sm sticky-top">
+  <!-- Fila Superior: Redes y Teléfono -->
+  <div class="container-fluid px-lg-5 d-none d-lg-flex justify-content-end align-items-center pt-2 pb-1 small" style="border-bottom: 1px solid rgba(255,255,255,0.18);">
+    <div class="mr-4">
+      <a href="#" class="text-white mr-3" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+      <a href="#" class="text-white mr-3" title="Instagram"><i class="fab fa-instagram"></i></a>
+      <a href="#" class="text-white mr-3" title="YouTube"><i class="fab fa-youtube"></i></a>
+      <a href="#" class="text-white" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+    </div>
+    <div>
+      <i class="fas fa-headset mr-1 text-warning"></i> <strong>+591 2-2410099</strong> | La Paz & El Alto
+    </div>
+  </div>
+
+  <!-- Fila Principal: Logo + 8 Secciones + Botones -->
+  <nav class="navbar navbar-expand-xl navbar-dark container-fluid px-lg-5 py-2">
+    <a class="navbar-brand font-weight-bold d-flex align-items-center" href="#" onclick="event.preventDefault(); window.cargarSeccionPublica('inicio')">
+      <div class="bg-white text-teal rounded px-2 py-1 mr-2 font-weight-bolder">
+        <i class="fas fa-heartbeat text-success"></i> MOOSE
+      </div>
+      <div class="d-flex flex-column" style="line-height: 1.1;">
+        <span class="h6 mb-0 font-weight-bold text-white">SALUD INTEGRAL</span>
+        <small class="text-white-50" style="font-size: 0.7rem;">Bienestar Inclusivo</small>
+      </div>
+    </a>
+
+    <button class="navbar-toggler border-white" type="button" data-toggle="collapse" data-target="#menuPrincipalMoose">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="menuPrincipalMoose">
+      <ul class="navbar-nav ml-auto align-items-xl-center">
+        <li class="nav-item"><a class="nav-link enlace-seccion" data-seccion="inicio" href="#" onclick="event.preventDefault(); window.cargarSeccionPublica('inicio')">Inicio</a></li>
+        <li class="nav-item"><a class="nav-link enlace-seccion" data-seccion="nosotros" href="#" onclick="event.preventDefault(); window.cargarSeccionPublica('nosotros')">Nosotros</a></li>
+        <li class="nav-item"><a class="nav-link enlace-seccion" data-seccion="servicios" href="#" onclick="event.preventDefault(); window.cargarSeccionPublica('servicios')">Servicios</a></li>
+        <li class="nav-item"><a class="nav-link enlace-seccion" data-seccion="especialistas" href="#" onclick="event.preventDefault(); window.cargarSeccionPublica('especialistas')">Especialistas</a></li>
+        <li class="nav-item"><a class="nav-link enlace-seccion" data-seccion="planes" href="#" onclick="event.preventDefault(); window.cargarSeccionPublica('planes')">Planes</a></li>
+        <li class="nav-item"><a class="nav-link enlace-seccion" data-seccion="multimedia" href="#" onclick="event.preventDefault(); window.cargarSeccionPublica('multimedia')">Videos y Guías</a></li>
+        <li class="nav-item"><a class="nav-link enlace-seccion" data-seccion="testimonios" href="#" onclick="event.preventDefault(); window.cargarSeccionPublica('testimonios')">Testimonios</a></li>
+        <li class="nav-item"><a class="nav-link enlace-seccion" data-seccion="sedes" href="#" onclick="event.preventDefault(); window.cargarSeccionPublica('sedes')">Contacto</a></li>
+
+        <li class="nav-item ml-xl-2 mt-2 mt-xl-0">
+          <button type="button" class="btn btn-outline-light btn-sm font-weight-bold px-3" data-toggle="modal" data-target="#modalLogin">
+            <i class="fas fa-sign-in-alt mr-1"></i> Ingresar
+          </button>
+        </li>
+        <li class="nav-item ml-xl-2 mt-2 mt-xl-0 mb-2 mb-xl-0">
+          <button type="button" class="btn btn-warning btn-sm font-weight-bold px-3 shadow-sm" data-toggle="modal" data-target="#modalRegistroCliente">
+            <i class="fas fa-user-plus mr-1"></i> Registrarme
+          </button>
+        </li>
+      </ul>
+    </div>
+  </nav>
+</header>

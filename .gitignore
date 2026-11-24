@@ -1,0 +1,32 @@
+# Dependencias
+node_modules/
+vendor/
+
+# Variables de entorno (NO subir)
+.env
+.env.local
+.env.*.local
+backend/.env
+frontend/.env
+
+# Python (si el backend es Python)
+__pycache__/
+*.pyc
+venv/
+.venv/
+env/
+
+# Builds
+dist/
+build/
+
+# Logs
+*.log
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/

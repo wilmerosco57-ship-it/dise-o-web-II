@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOOSE | Plataforma Integral de Salud y Bienestar (ODS 3)</title>
+
+  <!-- Google Fonts & FontAwesome -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- AdminLTE 3.2 (Incluye Bootstrap 4.6) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/css/adminlte.min.css">
+  
+  <!-- DataTables + Botones de Exportación -->
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap4.min.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.bootstrap4.min.css">
+
+  <!-- Estilos Personalizados y Accesibilidad MOOSE -->
+  <link rel="stylesheet" href="assets/css/moose-accesible.css">
+</head>
+<body class="hold-transition sidebar-mini layout-fixed">
+
+<div id="app">
+   <!-- BARRA SUPERIOR DE ACCESIBILIDAD Y PALETA DE COLORES (ODS 3) -->
+  <div id="barraAccesibilidadMoose" class="bg-dark text-white py-1 px-3 d-flex flex-wrap justify-content-between align-items-center small">
+    <div class="mb-1 mb-md-0">
+      <i class="fas fa-universal-access text-warning mr-1"></i>
+      <strong>Accesibilidad MOOSE (ODS 3):</strong>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center">
+      <!-- Paleta de colores para la navegación -->
+      <div class="d-flex align-items-center mr-3 mb-1 mb-md-0" title="Personalizar color de navegación">
+        <span class="mr-2 text-white-50"><i class="fas fa-palette text-warning mr-1"></i>Tema:</span>
+        <span class="swatch-color" style="background: #0f766e;" @click="aplicarPaletaTema('#0284c7', '#0f766e')" title="Verde Salud MOOSE"></span>
+        <span class="swatch-color" style="background: #1e3a8a;" @click="aplicarPaletaTema('#1d4ed8', '#1e3a8a')" title="Azul Profundo"></span>
+        <span class="swatch-color" style="background: #6d28d9;" @click="aplicarPaletaTema('#7c3aed', '#4c1d95')" title="Violeta Inclusivo"></span>
+        <span class="swatch-color" style="background: #b45309;" @click="aplicarPaletaTema('#d97706', '#78350f')" title="Ámbar Energético"></span>
+        <input type="color" v-model="colorPersonalizado" @input="aplicarColorLibre($event.target.value)" class="ml-1 border-0 bg-transparent" style="width: 26px; height: 24px; cursor: pointer;" title="Elegir cualquier color">
+      </div>
+
+      <!-- Controles de Tamaño, Alto Contraste y Lectura Fácil -->
+      <div class="btn-group btn-group-sm" role="group">
+        <button type="button" class="btn btn-outline-light" @click="cambiarTamanoFuente('normal')" title="Texto Normal">A</button>
+        <button type="button" class="btn btn-outline-light" @click="cambiarTamanoFuente('grande')" title="Texto Grande">A+</button>
+        <button type="button" class="btn btn-outline-light" @click="cambiarTamanoFuente('extra_grande')" title="Texto Extra Grande">A++</button>
+        <button type="button" class="btn btn-outline-warning" :class="{ active: altoContrasteActivo }" @click="toggleAltoContraste">
+          <i class="fas fa-adjust mr-1"></i> Alto Contraste
+        </button>
+        <button type="button" class="btn btn-outline-info" :class="{ active: lecturaFacilActivo }" @click="toggleLecturaFacil">
+          <i class="fas fa-book-open mr-1"></i> Lectura Fácil
+        </button>
+        <button type="button" class="btn btn-outline-secondary text-white" @click="restaurarAccesibilidad" title="Restaurar valores por defecto">
+          <i class="fas fa-undo"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       VISTA 1: SITIO WEB PÚBLICO MODULAR (HEADER Y FOOTER FIJOS)
+       ===================================================================== -->
+  <div v-if="!usuarioActual" class="d-flex flex-column min-vh-100">
+    <div id="contenedorHeaderPublico"></div>
+    <main id="contenedorVistaPublica" class="flex-grow-1"></main>
+    <div id="contenedorFooterPublico"></div>
+  </div>
+
+  <!-- =====================================================================
+       VISTA 2: DASHBOARD ADMINLTE CON SIDEBAR (AL INICIAR SESIÓN)
+       ===================================================================== -->
+  <div v-else class="wrapper">
+    <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+        </li>
+        <li class="nav-item d-none d-sm-inline-block">
+          <span class="nav-link font-weight-bold text-success">Panel {{ usuarioActual.rol }} — MOOSE Salud Integral</span>
+        </li>
+      </ul>
+
+      <ul class="navbar-nav ml-auto align-items-center">
+        <li class="nav-item mr-3">
+          <span class="badge badge-pill" :class="usuarioActual.estado === 'ACTIVO' ? 'badge-success' : 'badge-warning'">
+            Estado: {{ usuarioActual.estado }}
+          </span>
+        </li>
+        <li class="nav-item">
+          <button class="btn btn-danger btn-sm" @click="cerrarSesion">
+            <i class="fas fa-sign-out-alt mr-1"></i> Cerrar Sesión
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <aside class="main-sidebar sidebar-dark-teal elevation-4">
+      <a href="#" class="brand-link text-center">
+        <i class="fas fa-heartbeat text-warning mr-2"></i>
+        <span class="brand-text font-weight-bold">MOOSE SYSTEM</span>
+      </a>
+
+      <div class="sidebar">
+        <div class="user-panel mt-3 pb-3 mb-3 d-flex align-items-center">
+          <div class="image"><i class="fas fa-user-circle fa-2x text-light"></i></div>
+          <div class="info">
+            <a href="#" class="d-block font-weight-bold">{{ usuarioActual.nombres }} {{ usuarioActual.apellidos }}</a>
+            <small class="text-warning"><i class="fas fa-id-badge mr-1"></i>{{ usuarioActual.rol }}</small>
+          </div>
+        </div>
+
+        <nav class="mt-2">
+          <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu">
+            <li class="nav-item">
+              <a href="#" class="nav-link" :class="{ active: vistaActiva === 'dashboard' }" @click.prevent="cambiarVista('dashboard')">
+                <i class="nav-icon fas fa-chart-pie"></i>
+                <p>{{ usuarioActual.rol === 'CLIENTE' ? 'Mi Recorrido y Mensualidad' : (usuarioActual.rol === 'ENTRENADOR' ? 'Mi Agenda y Calendario' : 'Inicio y Estadísticas') }}</p>
+              </a>
+            </li>
+
+            <!-- MENÚ EXCLUSIVO ADMINISTRADOR -->
+            <li class="nav-header" v-if="usuarioActual.rol === 'ADMIN'">ADMINISTRACIÓN</li>
+            <li class="nav-item" v-if="usuarioActual.rol === 'ADMIN'">
+              <a href="#" class="nav-link" :class="{ active: vistaActiva === 'usuarios' }" @click.prevent="cambiarVista('usuarios')">
+                <i class="nav-icon fas fa-users-cog"></i><p>Usuarios y Roles</p>
+              </a>
+            </li>
+            <li class="nav-item" v-if="usuarioActual.rol === 'ADMIN'">
+              <a href="#" class="nav-link" :class="{ active: vistaActiva === 'asignaciones' }" @click.prevent="cambiarVista('asignaciones')">
+                <i class="nav-icon fas fa-handshake"></i><p>Asignación Entrenadores</p>
+              </a>
+            </li>
+            <li class="nav-item" v-if="usuarioActual.rol === 'ADMIN' || usuarioActual.rol === 'CLIENTE'">
+              <a href="#" class="nav-link" :class="{ active: vistaActiva === 'pagos' }" @click.prevent="cambiarVista('pagos')">
+                <i class="nav-icon fas fa-qrcode"></i>
+                <p>{{ usuarioActual.rol === 'CLIENTE' ? 'Mis Pagos y QR' : 'Pagos y Cobros QR' }}</p>
+              </a>
+            </li>
+
+            <!-- MENÚ OPERATIVO POR ROL -->
+            <li class="nav-header">SALUD Y ENTRENAMIENTO</li>
+            <li class="nav-item" v-if="usuarioActual.rol === 'ENTRENADOR'">
+              <a href="#" class="nav-link" :class="{ active: vistaActiva === 'asignaciones' }" @click.prevent="cambiarVista('asignaciones')">
+                <i class="nav-icon fas fa-users"></i><p>Mis Alumnos Asignados</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#" class="nav-link" :class="{ active: vistaActiva === 'rutinas' }" @click.prevent="cambiarVista('rutinas')">
+                <i class="nav-icon fas fa-dumbbell"></i>
+                <p>{{ usuarioActual.rol === 'CLIENTE' ? 'Mis Rutinas' : 'Rutinas de Ejercicio' }}</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#" class="nav-link" :class="{ active: vistaActiva === 'alimentacion' }" @click.prevent="cambiarVista('alimentacion')">
+                <i class="nav-icon fas fa-apple-alt"></i>
+                <p>{{ usuarioActual.rol === 'CLIENTE' ? 'Mi Plan Nutricional' : 'Planes de Alimentación' }}</p>
+              </a>
+            </li>
+            <li class="nav-item">
+              <a href="#" class="nav-link" :class="{ active: vistaActiva === 'bitacora' }" @click.prevent="cambiarVista('bitacora')">
+                <i class="nav-icon fas fa-notes-medical"></i>
+                <p>{{ usuarioActual.rol === 'CLIENTE' ? 'Mi Bitácora Diaria' : 'Bitácora de Progreso' }}</p>
+              </a>
+            </li>
+            <li class="nav-item" v-if="usuarioActual.rol === 'ADMIN' || usuarioActual.rol === 'ENTRENADOR'">
+              <a href="#" class="nav-link" :class="{ active: vistaActiva === 'recursos' }" @click.prevent="cambiarVista('recursos')">
+                <i class="nav-icon fas fa-photo-video"></i><p>Galería Multimedia</p>
+              </a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </aside>
+
+    <div class="content-wrapper p-3">
+      <div class="content-header">
+        <div class="container-fluid d-flex justify-content-between align-items-center">
+          <h1 class="m-0 font-weight-bold text-capitalize">{{ tituloVistaActual }}</h1>
+          <button v-if="puedeCrearEnVistaActual" class="btn btn-success shadow-sm" @click="abrirModalCrear">
+            <i class="fas fa-plus-circle mr-1"></i> Nuevo Registro
+          </button>
+        </div>
+      </div>
+
+      <section class="content" v-if="vistaActiva === 'dashboard'">
+        <div class="container-fluid">
+
+          <!-- =========================================================
+               A. VISTA EXCLUSIVA ADMINISTRADOR
+               ========================================================= -->
+          <div v-if="usuarioActual.rol === 'ADMIN' && reporteGeneral">
+            <div class="row">
+              <div class="col-lg-3 col-6">
+                <div class="small-box bg-info"><div class="inner"><h3>{{ reporteGeneral.kpis.totalClientes }}</h3><p>Clientes Registrados</p></div><div class="icon"><i class="fas fa-users"></i></div></div>
+              </div>
+              <div class="col-lg-3 col-6">
+                <div class="small-box bg-warning"><div class="inner"><h3>{{ reporteGeneral.kpis.clientesPendientes }}</h3><p>Pendientes de Entrenador</p></div><div class="icon"><i class="fas fa-user-clock"></i></div></div>
+              </div>
+              <div class="col-lg-3 col-6">
+                <div class="small-box bg-success"><div class="inner"><h3>{{ reporteGeneral.kpis.totalEntrenadores }}</h3><p>Entrenadores Activos</p></div><div class="icon"><i class="fas fa-user-tie"></i></div></div>
+              </div>
+              <div class="col-lg-3 col-6">
+                <div class="small-box bg-primary"><div class="inner"><h3>{{ reporteGeneral.kpis.rutinasActivas }}</h3><p>Rutinas Activas</p></div><div class="icon"><i class="fas fa-dumbbell"></i></div></div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="card shadow-sm">
+                  <div class="card-header bg-white"><h3 class="card-title font-weight-bold"><i class="fas fa-smile text-success mr-2"></i>Salud Mental y Estado de Ánimo (ODS 3)</h3></div>
+                  <div class="card-body"><canvas id="graficoAnimo" style="height: 260px;"></canvas></div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="card shadow-sm">
+                  <div class="card-header bg-white"><h3 class="card-title font-weight-bold"><i class="fas fa-chart-bar text-primary mr-2"></i>Clientes Asignados por Entrenador</h3></div>
+                  <div class="card-body"><canvas id="graficoEntrenadores" style="height: 260px;"></canvas></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- =========================================================
+               B. VISTA EXCLUSIVA ENTRENADOR (AGENDA Y CALENDARIO SEMANAL)
+               ========================================================= -->
+          <div v-if="usuarioActual.rol === 'ENTRENADOR'">
+            <div class="row mb-3">
+              <div class="col-md-4">
+                <div class="info-box shadow-sm">
+                  <span class="info-box-icon bg-teal"><i class="fas fa-users"></i></span>
+                  <div class="info-box-content">
+                    <span class="info-box-text">Mis Alumnos Activos</span>
+                    <span class="info-box-number h4 mb-0">{{ misAsignaciones.length }} alumnos</span>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="info-box shadow-sm">
+                  <span class="info-box-icon bg-primary"><i class="fas fa-calendar-check"></i></span>
+                  <div class="info-box-content">
+                    <span class="info-box-text">Sesiones Semanales</span>
+                    <span class="info-box-number h4 mb-0">{{ totalSesionesSemanales }} bloques</span>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="info-box shadow-sm">
+                  <span class="info-box-icon bg-warning"><i class="fas fa-award"></i></span>
+                  <div class="info-box-content">
+                    <span class="info-box-text">Especialidad</span>
+                    <span class="info-box-number small font-weight-bold">{{ usuarioActual.perfil_entrenador?.especialidad || 'Salud Integral' }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card shadow-sm">
+              <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                <h3 class="card-title font-weight-bold"><i class="fas fa-calendar-alt text-teal mr-2"></i>Mi Calendario de Entrenamientos Asignados</h3>
+                <span class="badge badge-info">Haz clic en cualquier sesión para ver la ficha del cliente</span>
+              </div>
+              <div class="card-body">
+                <div id="calendarioMoose"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- =========================================================
+               C. VISTA EXCLUSIVA CLIENTE (RECORRIDO + MENSUALIDAD + CALENDARIO)
+               ========================================================= -->
+          <div v-if="usuarioActual.rol === 'CLIENTE'">
+            <!-- Fila Superior: Estado de Mensualidad + Entrenador Asignado -->
+            <div class="row">
+              <!-- Tarjeta de Mensualidad y Días Restantes -->
+              <div class="col-lg-6 mb-3">
+                <div class="card casilla-moose h-100 shadow-sm">
+                  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="font-weight-bold mb-0"><i class="fas fa-credit-card text-teal mr-2"></i>Estado de mi Mensualidad</h5>
+                    <span class="badge" :class="estadoMensualidad.diasRestantes > 5 ? 'badge-success' : 'badge-warning'">
+                      {{ estadoMensualidad.estadoTexto }}
+                    </span>
+                  </div>
+                  <div class="card-body">
+                    <div class="row text-center mb-3 bg-light p-2 rounded border">
+                      <div class="col-4 border-right">
+                        <small class="text-muted d-block">Inicio Ciclo</small>
+                        <strong>{{ estadoMensualidad.fechaInicio }}</strong>
+                      </div>
+                      <div class="col-4 border-right">
+                        <small class="text-muted d-block">Finaliza</small>
+                        <strong class="text-danger">{{ estadoMensualidad.fechaFin }}</strong>
+                      </div>
+                      <div class="col-4">
+                        <small class="text-muted d-block">Días Restantes</small>
+                        <strong class="h4 text-teal font-weight-bold">{{ estadoMensualidad.diasRestantes }}</strong>
+                      </div>
+                    </div>
+
+                    <div class="progress mb-2" style="height: 18px;">
+                      <div class="progress-bar bg-teal font-weight-bold" :style="{ width: estadoMensualidad.porcentajeTranscurrido + '%' }">
+                        {{ estadoMensualidad.diasRestantes }} días disponibles
+                      </div>
+                    </div>
+                    <p class="small text-muted mb-3">
+                      <strong>Plan actual:</strong> {{ estadoMensualidad.planNombre }} ({{ estadoMensualidad.metodoPago }})
+                    </p>
+
+                    <div class="d-flex flex-wrap justify-content-between">
+                      <button class="btn btn-outline-info btn-sm mb-1" @click="verUltimoQrCliente">
+                        <i class="fas fa-qrcode mr-1"></i> Ver mi Recibo / QR
+                      </button>
+                      <button class="btn btn-success btn-sm font-weight-bold mb-1" @click="solicitarRenovacionMes">
+                        <i class="fas fa-plus-circle mr-1"></i> Ampliar / Renovar 1 Mes (QR)
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tarjeta de Entrenador y Asistencia -->
+              <div class="col-lg-6 mb-3">
+                <div class="card casilla-moose h-100 shadow-sm">
+                  <div class="card-header bg-white">
+                    <h5 class="font-weight-bold mb-0"><i class="fas fa-user-tie text-primary mr-2"></i>Mi Entrenador y Avance de Sesiones</h5>
+                  </div>
+                  <div class="card-body" v-if="misAsignaciones.length > 0">
+                    <div class="d-flex align-items-center mb-3">
+                      <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mr-3" style="width: 52px; height: 52px;">
+                        <i class="fas fa-dumbbell fa-lg"></i>
+                      </div>
+                      <div>
+                        <h5 class="font-weight-bold mb-0">{{ misAsignaciones[0].entrenador_id?.nombres }} {{ misAsignaciones[0].entrenador_id?.apellidos }}</h5>
+                        <small class="text-muted">{{ misAsignaciones[0].entrenador_id?.perfil_entrenador?.especialidad }}</small>
+                      </div>
+                    </div>
+                    <p class="small mb-1"><strong>Días asignados:</strong> {{ (misAsignaciones[0].dias_asignados || []).join(', ') }}</p>
+                    <p class="small mb-2"><strong>Horario:</strong> {{ misAsignaciones[0].hora_inicio }} a {{ misAsignaciones[0].hora_fin }} ({{ misAsignaciones[0].modalidad }})</p>
+                    <label class="small font-weight-bold">Sesiones completadas: {{ misAsignaciones[0].sesiones_asistidas }} de {{ misAsignaciones[0].sesiones_programadas }}</label>
+                    <div class="progress" style="height: 18px;">
+                      <div class="progress-bar bg-success font-weight-bold" :style="{ width: Math.min(100, Math.round((misAsignaciones[0].sesiones_asistidas / misAsignaciones[0].sesiones_programadas) * 100)) + '%' }">
+                        {{ Math.min(100, Math.round((misAsignaciones[0].sesiones_asistidas / misAsignaciones[0].sesiones_programadas) * 100)) }}%
+                      </div>
+                    </div>
+                  </div>
+                  <div class="card-body" v-else>
+                    <div class="alert alert-warning mb-0">
+                      <i class="fas fa-clock mr-1"></i> Tu ficha técnica está siendo evaluada para asignarte un entrenador y horario.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fila Media: Recorrido de Progreso (Gráfico) + Calendario Personal -->
+            <div class="row">
+              <div class="col-lg-5 mb-3">
+                <div class="card shadow-sm h-100">
+                  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h3 class="card-title font-weight-bold"><i class="fas fa-chart-line text-success mr-2"></i>Mi Recorrido de Progreso</h3>
+                    <button class="btn btn-xs btn-success" @click="cambiarVista('bitacora')"><i class="fas fa-plus"></i> Registrar hoy</button>
+                  </div>
+                  <div class="card-body">
+                    <div style="position: relative; height: 250px; width: 100%;">
+                      <canvas id="graficoProgresoCliente"></canvas>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-lg-7 mb-3">
+                <div class="card shadow-sm h-100">
+                  <div class="card-header bg-white">
+                    <h3 class="card-title font-weight-bold"><i class="fas fa-calendar-alt text-primary mr-2"></i>Mi Calendario de Entrenamientos</h3>
+                  </div>
+                  <div class="card-body">
+                    <div id="calendarioMoose"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <section class="content" v-else>
+        <div class="container-fluid">
+          <div class="card shadow-sm">
+            <div class="card-header bg-white">
+              <h3 class="card-title font-weight-bold">
+                <i class="fas fa-table text-teal mr-2"></i>Listado General — {{ tituloVistaActual }}
+              </h3>
+            </div>
+            <div class="card-body">
+              <!-- Contenedor exclusivo para jQuery DataTables (sin conflicto con Vue) -->
+              <div id="contenedorTablaMoose" class="table-responsive"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL REPRODUCTOR DE VIDEO INTEGRADO
+       ===================================================================== -->
+  <div class="modal fade" id="modalVideoPlayer" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title"><i class="fas fa-play-circle text-warning mr-2"></i>{{ videoActivo.titulo }}</h5>
+          <button type="button" class="close text-white" data-dismiss="modal" @click="cerrarVideoModal">&times;</button>
+        </div>
+        <div class="modal-body p-0 bg-black">
+          <div class="embed-responsive embed-responsive-16by9" v-if="videoActivo.embedUrl">
+            <iframe class="embed-responsive-item" :src="videoActivo.embedUrl" allowfullscreen></iframe>
+          </div>
+          <div class="p-3 bg-white">
+            <span class="badge badge-success mb-2">{{ videoActivo.categoria }}</span>
+            <p class="mb-0 text-muted">{{ videoActivo.descripcion }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL MODERNO DE INICIO DE SESIÓN (100% RESPONSIVO)
+       ===================================================================== -->
+  <div class="modal fade" id="modalLogin" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-header header-corporativo-moose text-white">
+          <h5 class="modal-title font-weight-bold"><i class="fas fa-shield-alt mr-2"></i>Acceso a Plataforma MOOSE</h5>
+          <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+        </div>
+        <form @submit.prevent="iniciarSesion">
+          <div class="modal-body p-4">
+            <div class="text-center mb-3">
+              <div class="bg-light rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 65px; height: 65px;">
+                <i class="fas fa-user-lock fa-2x text-teal"></i>
+              </div>
+              <p class="text-muted small mt-2 mb-0">Ingresa tus credenciales para acceder a tu panel según tu rol.</p>
+            </div>
+            <div class="form-group">
+              <label class="font-weight-bold small">Correo Electrónico</label>
+              <div class="input-group">
+                <div class="input-group-prepend"><span class="input-group-text"><i class="fas fa-envelope text-teal"></i></span></div>
+                <input type="email" class="form-control" v-model="formLogin.email" required placeholder="admin@moose.com">
+              </div>
+            </div>
+            <div class="form-group mb-0">
+              <label class="font-weight-bold small">Contraseña</label>
+              <div class="input-group">
+                <div class="input-group-prepend"><span class="input-group-text"><i class="fas fa-key text-teal"></i></span></div>
+                <input type="password" class="form-control" v-model="formLogin.password" required placeholder="Moose2026">
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer bg-light d-flex justify-content-between">
+            <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-success font-weight-bold px-4"><i class="fas fa-sign-in-alt mr-1"></i> Ingresar Ahora</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL MODERNO DE REGISTRO DE CLIENTE (BOTONES SIEMPRE VISIBLES)
+       ===================================================================== -->
+  <div class="modal fade" id="modalRegistroCliente" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg">
+        <div class="modal-header header-corporativo-moose text-white">
+          <h5 class="modal-title font-weight-bold"><i class="fas fa-clipboard-check mr-2"></i>Registro de Cliente y Ficha Técnica</h5>
+          <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+        </div>
+        <form @submit.prevent="registrarClientePublico">
+          <!-- Contenedor con scroll interno controlado para que el footer nunca desaparezca -->
+          <div class="modal-body modal-body-scroll p-4">
+            <h6 class="text-teal font-weight-bold border-bottom pb-1"><i class="fas fa-user mr-1"></i> 1. Datos Personales y de Acceso</h6>
+            <div class="row">
+              <div class="col-md-6 form-group">
+                <label class="small font-weight-bold">Nombres *</label>
+                <input type="text" class="form-control form-control-sm" v-model="formRegistro.nombres" required>
+              </div>
+              <div class="col-md-6 form-group">
+                <label class="small font-weight-bold">Apellidos *</label>
+                <input type="text" class="form-control form-control-sm" v-model="formRegistro.apellidos" required>
+              </div>
+              <div class="col-md-4 col-6 form-group">
+                <label class="small font-weight-bold">Carnet (CI) *</label>
+                <input type="text" class="form-control form-control-sm" v-model="formRegistro.ci" required>
+              </div>
+              <div class="col-md-4 col-6 form-group">
+                <label class="small font-weight-bold">Teléfono / WhatsApp *</label>
+                <input type="text" class="form-control form-control-sm" v-model="formRegistro.telefono" required>
+              </div>
+              <div class="col-md-4 col-12 form-group">
+                <label class="small font-weight-bold">Fecha de Nacimiento *</label>
+                <input type="date" class="form-control form-control-sm" v-model="formRegistro.fecha_nacimiento" required>
+              </div>
+              <div class="col-md-6 form-group">
+                <label class="small font-weight-bold">Correo Electrónico *</label>
+                <input type="email" class="form-control form-control-sm" v-model="formRegistro.email" required>
+              </div>
+              <div class="col-md-6 form-group">
+                <label class="small font-weight-bold">Contraseña (mín. 6 caracteres) *</label>
+                <input type="password" class="form-control form-control-sm" v-model="formRegistro.password" minlength="6" required>
+              </div>
+            </div>
+
+            <h6 class="text-teal font-weight-bold border-bottom pb-1 mt-2"><i class="fas fa-heartbeat mr-1"></i> 2. Ficha Técnica Física y Nutricional</h6>
+            <div class="row">
+              <div class="col-md-3 col-6 form-group">
+                <label class="small font-weight-bold">Peso (kg) *</label>
+                <input type="number" step="0.1" class="form-control form-control-sm" v-model.number="formRegistro.ficha_tecnica.peso_kg" required>
+              </div>
+              <div class="col-md-3 col-6 form-group">
+                <label class="small font-weight-bold">Altura (cm) *</label>
+                <input type="number" class="form-control form-control-sm" v-model.number="formRegistro.ficha_tecnica.altura_cm" required>
+              </div>
+              <div class="col-md-3 col-6 form-group">
+                <label class="small font-weight-bold">Grupo Sanguíneo</label>
+                <select class="form-control form-control-sm" v-model="formRegistro.ficha_tecnica.grupo_sanguineo">
+                  <option>O+</option><option>O-</option><option>A+</option><option>A-</option>
+                  <option>B+</option><option>B-</option><option>AB+</option><option>AB-</option>
+                  <option>No especificado</option>
+                </select>
+              </div>
+              <div class="col-md-3 col-6 form-group">
+                <label class="small font-weight-bold">Nivel Actividad</label>
+                <select class="form-control form-control-sm" v-model="formRegistro.ficha_tecnica.nivel_actividad">
+                  <option>Sedentario</option><option>Ligero</option><option>Moderado</option><option>Activo</option>
+                </select>
+              </div>
+              <div class="col-md-6 form-group">
+                <label class="small font-weight-bold">Objetivo Principal *</label>
+                <select class="form-control form-control-sm" v-model="formRegistro.ficha_tecnica.objetivo_principal">
+                  <option>Perder peso</option>
+                  <option>Ganar masa muscular</option>
+                  <option>Salud mental y estrés</option>
+                  <option>Rehabilitación física</option>
+                  <option>Acondicionamiento general</option>
+                </select>
+              </div>
+              <div class="col-md-6 form-group">
+                <label class="small font-weight-bold">Disponibilidad Horaria Preferida *</label>
+                <input type="text" class="form-control form-control-sm" v-model="formRegistro.ficha_tecnica.disponibilidad_cliente" placeholder="Ej: Lunes a Viernes 18:00 a 19:30" required>
+              </div>
+              <div class="col-md-6 form-group">
+                <label class="small font-weight-bold">Lesiones o Patologías</label>
+                <input type="text" class="form-control form-control-sm" v-model="lesionesTexto" placeholder="Ej: Lumbalgia, Asma (o Ninguna)">
+              </div>
+              <div class="col-md-6 form-group">
+                <label class="small font-weight-bold">Alergias Alimentarias</label>
+                <input type="text" class="form-control form-control-sm" v-model="alergiasTexto" placeholder="Ej: Lactosa, Gluten (o Ninguna)">
+              </div>
+            </div>
+
+            <h6 class="text-teal font-weight-bold border-bottom pb-1 mt-2"><i class="fas fa-universal-access mr-1"></i> 3. Preferencias de Accesibilidad (ODS 3)</h6>
+            <div class="form-group mb-0">
+              <label class="small font-weight-bold">¿Requiere alguna adaptación visual, auditiva o motriz?</label>
+              <input type="text" class="form-control form-control-sm" v-model="formRegistro.preferencias_ui.condicion_accesibilidad" placeholder="Ej: Ninguna, Baja visión, Movilidad reducida...">
+            </div>
+          </div>
+
+          <!-- FOOTER SIEMPRE VISIBLE EN LAPTOP Y CELULAR -->
+          <div class="modal-footer bg-light d-flex justify-content-between">
+            <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Cerrar</button>
+            <button type="submit" class="btn btn-success font-weight-bold px-4"><i class="fas fa-save mr-1"></i> Completar Registro</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL VER DETALLE -->
+  <div class="modal fade" id="modalVerDetalle" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content">
+        <div class="modal-header bg-info text-white">
+          <h5 class="modal-title"><i class="fas fa-eye mr-2"></i>Ficha Detallada del Registro</h5>
+          <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+        </div>
+        <div class="modal-body modal-body-scroll" v-html="htmlDetalleModal"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="zonaModalesCrud"></div>
+</div>
+
+<!-- LIBRERÍAS JAVASCRIPT -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2/dist/js/adminlte.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap4.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.bootstrap4.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<!-- FullCalendar v6 para Horarios de Entrenadores y Clientes -->
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js"></script>
+<!-- Scripts MOOSE -->
+<script src="assets/js/api.js"></script>
+<script src="assets/js/modales-crud.js"></script>
+<script src="assets/js/app-vue.js"></script>
+</body>
+</html>

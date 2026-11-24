@@ -1,0 +1,76 @@
+<section class="py-5 bg-light">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="badge badge-danger px-3 py-2 mb-2">COBERTURA Y CONTACTO</span>
+      <h2 class="display-4 font-weight-bold">Dónde Encontrarnos</h2>
+      <p class="lead text-muted">Visítanos en cualquiera de nuestras 3 sedes o escríbenos para coordinar tu evaluación inicial.</p>
+    </div>
+
+    <!-- Casillas de Sedes -->
+    <div class="row mb-5">
+      <div class="col-md-4 mb-4">
+        <div class="card casilla-moose h-100 p-4 shadow-sm">
+          <span class="badge badge-success mb-2" style="width: fit-content;">SEDE CENTRAL</span>
+          <h4 class="font-weight-bold"><i class="fas fa-map-marker-alt text-danger mr-2"></i>La Paz — Sopocachi</h4>
+          <p class="text-muted small">Av. 20 de Octubre esq. Aspiazu, Edificio MOOSE Wellness, Piso 2.</p>
+          <hr>
+          <p class="small mb-1"><i class="fas fa-clock text-teal mr-2"></i><strong>Lun - Sáb:</strong> 06:30 a 21:30</p>
+          <p class="small mb-0"><i class="fas fa-phone-alt text-teal mr-2"></i><strong>Tel:</strong> +591 2-2410099 / 70011001</p>
+        </div>
+      </div>
+
+      <div class="col-md-4 mb-4">
+        <div class="card casilla-moose h-100 p-4 shadow-sm">
+          <span class="badge badge-info mb-2" style="width: fit-content;">SEDE EL ALTO</span>
+          <h4 class="font-weight-bold"><i class="fas fa-map-marker-alt text-danger mr-2"></i>El Alto — Ciudad Satélite</h4>
+          <p class="text-muted small">Av. Alfredo Sanjinés, Plan 482, Centro Integral MOOSE.</p>
+          <hr>
+          <p class="small mb-1"><i class="fas fa-clock text-teal mr-2"></i><strong>Lun - Sáb:</strong> 07:00 a 21:00</p>
+          <p class="small mb-0"><i class="fas fa-phone-alt text-teal mr-2"></i><strong>Tel:</strong> +591 2-2814520 / 71020001</p>
+        </div>
+      </div>
+
+      <div class="col-md-4 mb-4">
+        <div class="card casilla-moose h-100 p-4 shadow-sm">
+          <span class="badge badge-warning mb-2" style="width: fit-content;">SEDE ZONA SUR</span>
+          <h4 class="font-weight-bold"><i class="fas fa-map-marker-alt text-danger mr-2"></i>La Paz — Calacoto</h4>
+          <p class="text-muted small">Calle 15 de Calacoto, Torre Salud Integral, Planta Baja.</p>
+          <hr>
+          <p class="small mb-1"><i class="fas fa-clock text-teal mr-2"></i><strong>Lun - Dom:</strong> 07:00 a 20:00</p>
+          <p class="small mb-0"><i class="fas fa-envelope text-teal mr-2"></i><strong>Email:</strong> contacto@moose.com</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Casilla de Consulta Rápida -->
+    <div class="card casilla-moose p-4 shadow-sm">
+      <h4 class="font-weight-bold mb-3"><i class="fas fa-paper-plane text-teal mr-2"></i>Envíanos una Consulta Directa</h4>
+      <form onsubmit="event.preventDefault(); Swal.fire('¡Mensaje Enviado!', 'Un asesor de MOOSE se comunicará contigo a la brevedad.', 'success'); this.reset();">
+        <div class="row">
+          <div class="col-md-4 form-group">
+            <label>Nombre Completo *</label>
+            <input type="text" class="form-control" required placeholder="Tu nombre">
+          </div>
+          <div class="col-md-4 form-group">
+            <label>Teléfono / WhatsApp *</label>
+            <input type="text" class="form-control" required placeholder="70000000">
+          </div>
+          <div class="col-md-4 form-group">
+            <label>Sede de Preferencia</label>
+            <select class="form-control">
+              <option>La Paz - Sopocachi</option>
+              <option>El Alto - Ciudad Satélite</option>
+              <option>La Paz - Calacoto</option>
+              <option>Modalidad Virtual</option>
+            </select>
+          </div>
+          <div class="col-md-12 form-group">
+            <label>Mensaje o Consulta *</label>
+            <textarea class="form-control" rows="2" required placeholder="¿En qué podemos ayudarte?"></textarea>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-success"><i class="fas fa-send mr-1"></i> Enviar Consulta</button>
+      </form>
+    </div>
+  </div>
+</section>
