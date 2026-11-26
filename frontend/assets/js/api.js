@@ -1,42 +1,68 @@
-const API_BASE_URL = 'http://localhost:4000/api';
-
-// Objeto global MOOSE_API usando jQuery AJAX
 const MOOSE_API = {
-  // Obtener token guardado en el navegador
-  getToken() {
-    return localStorage.getItem('moose_token');
-  },
+  baseUrl: 'http://localhost:4000/api',
 
-  // Petición genérica con jQuery $.ajax
-  request(endpoint, method = 'GET', data = null, requiereAuth = true) {
-    const headers = {
-      'Content-Type': 'application/json'
-    };
+  request(metodo, endpoint, datos = null, requiereAuth = true) {
+    const token = localStorage.getItem('moose_token');
 
-    if (requiereAuth && this.getToken()) {
-      headers['Authorization'] = `Bearer ${this.getToken()}`;
+    if (requiereAuth && !token) {
+      return Promise.reject({ status: 401, responseJSON: { mensaje: 'Sesión no iniciada' } });
     }
 
-    return $.ajax({
-      url: `${API_BASE_URL}${endpoint}`,
-      method: method,
-      headers: headers,
-      data: data ? JSON.stringify(data) : null,
-      dataType: 'json'
-    });
+    const config = {
+      url: `${this.baseUrl}${endpoint}`,
+      method: metodo,
+      contentType: 'application/json',
+      dataType: 'json',
+      headers: requiereAuth && token ? { Authorization: `Bearer ${token}` } : {}
+    };
+
+    if (datos && ['POST', 'PUT', 'PATCH'].includes(metodo.toUpperCase())) {
+      config.data = JSON.stringify(datos);
+    }
+
+    // Registro agrupado en consola (F12) para evidenciar AJAX y JSON sin ensuciar la vista
+    console.groupCollapsed(`%c[MOOSE AJAX] ${metodo.toUpperCase()} ${endpoint}`, 'color: #0f766e; font-weight: bold;');
+    if (datos) {
+      console.log('📤 JSON Enviado (Request):', datos);
+    }
+
+    return $.ajax(config)
+      .done((respuesta) => {
+        console.log('📥 JSON Recibido (Response):', respuesta);
+        console.groupEnd();
+      })
+      .fail((xhr) => {
+        console.warn(`⚠️ Estado HTTP ${xhr.status}:`, xhr.responseJSON || 'Error de conexión');
+        console.groupEnd();
+
+        if (xhr.status === 401 && requiereAuth) {
+          localStorage.removeItem('moose_token');
+          localStorage.removeItem('moose_usuario');
+          Swal.fire({
+            icon: 'warning',
+            title: 'Sesión expirada o actualizada',
+            text: 'Por favor, vuelve a iniciar sesión para continuar.',
+            confirmButtonColor: '#0f766e'
+          }).then(() => {
+            window.location.reload();
+          });
+        }
+      });
   },
 
-  // Atajos limpios para los 4 verbos CRUD
   get(endpoint, requiereAuth = true) {
-    return this.request(endpoint, 'GET', null, requiereAuth);
+    return this.request('GET', endpoint, null, requiereAuth);
   },
-  post(endpoint, data, requiereAuth = true) {
-    return this.request(endpoint, 'POST', data, requiereAuth);
+
+  post(endpoint, datos, requiereAuth = true) {
+    return this.request('POST', endpoint, datos, requiereAuth);
   },
-  put(endpoint, data, requiereAuth = true) {
-    return this.request(endpoint, 'PUT', data, requiereAuth);
+
+  put(endpoint, datos, requiereAuth = true) {
+    return this.request('PUT', endpoint, datos, requiereAuth);
   },
+
   delete(endpoint, requiereAuth = true) {
-    return this.request(endpoint, 'DELETE', null, requiereAuth);
+    return this.request('DELETE', endpoint, null, requiereAuth);
   }
 };

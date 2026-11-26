@@ -156,7 +156,15 @@ createApp({
 
     this.cargarRecursosPublicos();
     this.verificarSesionGuardada();
+    // Evitar advertencia WAI-ARIA aria-hidden cuando un botón dentro de un modal conserva el foco al cerrarse
+    $(document).on('hide.bs.modal', '.modal', function () {
+      if (document.activeElement && this.contains(document.activeElement)) {
+        document.activeElement.blur();
+      }
+    });
   },
+
+  
 
   methods: {
     // 1. NAVEGACIÓN MODULAR EN EL SITIO PÚBLICO
@@ -817,13 +825,31 @@ createApp({
         }
 
         if (vista === 'rutinas') {
-          columnas = ['Título Rutina', 'Cliente', 'Objetivo', 'Dificultad', 'Vigencia', 'Estado'];
+          columnas = ['Rutina y Enfoque', 'Cliente Asignado', 'Objetivo', 'Dificultad', 'Ejercicios', 'Vigencia', 'Estado'];
           const resp = await MOOSE_API.get('/rutinas');
-          filasData = resp.rutinas.map(r => ({
-            _id: r._id,
-            raw: r,
-            celdas: [`<strong>${r.titulo}</strong>`, `${r.cliente_id?.nombres || ''} ${r.cliente_id?.apellidos || ''}`, r.objetivo, r.nivel_dificultad, `${new Date(r.fecha_inicio).toLocaleDateString()} al ${new Date(r.fecha_fin).toLocaleDateString()}`, `<span class="badge badge-primary">${r.estado}</span>`]
-          }));
+          filasData = resp.rutinas.map(r => {
+            const badgeDif = r.nivel_dificultad === 'Principiante'
+              ? 'badge-success'
+              : (r.nivel_dificultad === 'Intermedio' ? 'badge-warning' : 'badge-danger');
+            const badgeInclusivo = r.apto_movilidad_reducida
+              ? '<span class="badge badge-info ml-1"><i class="fas fa-wheelchair mr-1"></i>Adaptada</span>'
+              : '';
+            const totalEj = (r.ejercicios || []).length;
+
+            return {
+              _id: r._id,
+              raw: r,
+              celdas: [
+                `<strong>${r.titulo}</strong>${badgeInclusivo}<br><small class="text-muted">${r.descripcion ? r.descripcion.substring(0, 48) + '...' : 'Plan personalizado'}</small>`,
+                `${r.cliente_id?.nombres || ''} ${r.cliente_id?.apellidos || ''}`,
+                r.objetivo,
+                `<span class="badge ${badgeDif}">${r.nivel_dificultad}</span>`,
+                `<span class="badge badge-light border"><i class="fas fa-list-ol text-teal mr-1"></i>${totalEj} ejercicios</span>`,
+                `<small>${new Date(r.fecha_inicio).toLocaleDateString('es-BO')} al<br>${new Date(r.fecha_fin).toLocaleDateString('es-BO')}</small>`,
+                `<span class="badge badge-primary">${r.estado}</span>`
+              ]
+            };
+          });
         }
 
         if (vista === 'alimentacion') {

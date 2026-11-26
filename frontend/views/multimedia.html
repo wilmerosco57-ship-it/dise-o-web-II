@@ -1,28 +1,113 @@
 <section class="py-5 bg-light">
   <div class="container">
-    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
-      <div>
-        <span class="badge badge-success px-3 py-2 mb-2">BIBLIOTECA AUDIOVISUAL</span>
-        <h2 class="font-weight-bold mb-0"><i class="fas fa-play-circle text-teal mr-2"></i>Videos y Guías de Salud Integral</h2>
-      </div>
-      <!-- Filtro dinámico por categoría -->
-      <div class="mt-2 mt-md-0">
-        <select id="filtroCategoriaMedia" class="form-control" onchange="filtrarMultimediaPublica(this.value)">
-          <option value="TODAS">Todas las Categorías</option>
-          <option value="Ejercicio Físico">Ejercicio Físico</option>
-          <option value="Salud Mental y Mindfulness">Salud Mental y Mindfulness</option>
-          <option value="Nutrición Saludable">Nutrición Saludable</option>
-          <option value="Rehabilitación Inclusiva">Rehabilitación Inclusiva</option>
-        </select>
-      </div>
+    <div class="text-center mb-4">
+      <span class="badge badge-pill bg-teal text-white px-3 py-2 mb-2">ODS 3 — EDUCACIÓN Y BIENESTAR INCLUSIVO</span>
+      <h2 class="font-weight-bold text-dark">Videoteca y Guías Multimedia MOOSE</h2>
+      <p class="text-muted">Material audiovisual actualizado en tiempo real por nuestros especialistas.</p>
     </div>
 
-    <!-- Contenedor que se llena dinámicamente con jQuery/AJAX desde MongoDB -->
-    <div id="gridRecursosPublicos" class="row">
-      <div class="col-12 text-center py-5">
-        <i class="fas fa-spinner fa-spin fa-2x text-teal"></i>
-        <p class="mt-2 text-muted">Cargando recursos multimedia desde la base de datos...</p>
+    <!-- Filtros dinámicos con jQuery -->
+    <div class="text-center mb-4" id="filtrosMultimediaPublica">
+      <button class="btn btn-sm btn-dark mr-1 mb-1 btn-filtro-cat active" data-cat="TODOS">Todos</button>
+      <button class="btn btn-sm btn-outline-dark mr-1 mb-1 btn-filtro-cat" data-cat="Ejercicio Físico">Ejercicio Físico</button>
+      <button class="btn btn-sm btn-outline-dark mr-1 mb-1 btn-filtro-cat" data-cat="Salud Mental y Mindfulness">Salud Mental</button>
+      <button class="btn btn-sm btn-outline-dark mr-1 mb-1 btn-filtro-cat" data-cat="Nutrición Saludable">Nutrición</button>
+      <button class="btn btn-sm btn-outline-dark mr-1 mb-1 btn-filtro-cat" data-cat="Rehabilitación Inclusiva">Rehabilitación Inclusiva</button>
+    </div>
+
+    <!-- Contenedor dinámico cargado por AJAX -->
+    <div class="row" id="gridVideosPublicos">
+      <div class="col-12 text-center py-4 text-muted">
+        <i class="fas fa-spinner fa-spin mr-2"></i>Cargando videoteca actualizada...
       </div>
     </div>
   </div>
 </section>
+
+<!-- Modal Reproductor Público -->
+<div class="modal fade" id="modalVideoPublico" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content border-0 shadow-lg">
+      <div class="modal-header header-corporativo-moose text-white">
+        <h5 class="modal-title font-weight-bold" id="tituloVideoPublico">Reproductor MOOSE</h5>
+        <button type="button" class="close text-white" data-dismiss="modal">&times;</button>
+      </div>
+      <div class="modal-body p-3">
+        <div class="embed-responsive embed-responsive-16by9 rounded mb-3">
+          <iframe id="iframeVideoPublico" class="embed-responsive-item" src="" allowfullscreen></iframe>
+        </div>
+        <p id="descVideoPublico" class="small text-muted mb-0"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  $(async function () {
+    let listaRecursosWeb = [];
+
+    const renderizarTarjetas = (categoria = 'TODOS') => {
+      const filtrados = categoria === 'TODOS'
+        ? listaRecursosWeb
+        : listaRecursosWeb.filter(item => item.categoria === categoria);
+
+      if (filtrados.length === 0) {
+        $('#gridVideosPublicos').html('<div class="col-12 text-center text-muted py-4">No hay recursos disponibles en esta categoría.</div>');
+        return;
+      }
+
+      const cards = filtrados.map(r => `
+        <div class="col-md-4 mb-4">
+          <div class="card h-100 border-0 shadow-sm">
+            <div class="position-relative">
+              <img src="${r.imagen_portada || 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600'}" class="card-img-top" style="height: 200px; object-fit: cover;" alt="${r.titulo}">
+              <span class="badge badge-info position-absolute" style="top: 10px; left: 10px;">${r.categoria}</span>
+            </div>
+            <div class="card-body d-flex flex-column">
+              <h5 class="card-title font-weight-bold text-dark">${r.titulo}</h5>
+              <p class="card-text small text-muted flex-grow-1">${r.descripcion}</p>
+              <button type="button" class="btn btn-success btn-sm btn-block font-weight-bold btn-abrir-video-web"
+                data-titulo="${r.titulo}" data-url="${r.url_media}" data-desc="${r.descripcion}">
+                <i class="fas fa-play-circle mr-1"></i> Ver Recurso / Video
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      $('#gridVideosPublicos').html(cards);
+    };
+
+    try {
+      const resp = await MOOSE_API.get('/recursos/publicos', false);
+      listaRecursosWeb = resp.recursos || [];
+      renderizarTarjetas('TODOS');
+    } catch (e) {
+      $('#gridVideosPublicos').html('<div class="col-12 text-center text-danger">No se pudo conectar con la galería multimedia.</div>');
+    }
+
+    // Delegación de eventos jQuery para filtros y reproducción en modal
+    $('#filtrosMultimediaPublica').on('click', '.btn-filtro-cat', function () {
+      $('.btn-filtro-cat').removeClass('btn-dark active').addClass('btn-outline-dark');
+      $(this).removeClass('btn-outline-dark').addClass('btn-dark active');
+      renderizarTarjetas($(this).data('cat'));
+    });
+
+    $('#gridVideosPublicos').on('click', '.btn-abrir-video-web', function () {
+      const titulo = $(this).data('titulo');
+      const urlRaw = $(this).data('url');
+      const desc = $(this).data('desc');
+      const embedUrl = MOOSE_MODALES.convertirYoutubeEmbed(urlRaw);
+
+      $('#tituloVideoPublico').text(titulo);
+      $('#iframeVideoPublico').attr('src', embedUrl);
+      $('#descVideoPublico').text(desc);
+      $('#modalVideoPublico').modal('show');
+    });
+
+    // Detener el audio del video al cerrar el modal
+    $('#modalVideoPublico').on('hidden.bs.modal', function () {
+      $('#iframeVideoPublico').attr('src', '');
+    });
+  });
+</script>

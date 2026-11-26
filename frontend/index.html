@@ -1,9 +1,16 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+    <style>
+  [v-cloak] {
+    display: none !important;
+  }
+</style>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MOOSE | Plataforma Integral de Salud y Bienestar (ODS 3)</title>
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🦌</text></svg>">
 
   <!-- Google Fonts & FontAwesome -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
@@ -18,10 +25,12 @@
 
   <!-- Estilos Personalizados y Accesibilidad MOOSE -->
   <link rel="stylesheet" href="assets/css/moose-accesible.css">
+
+
 </head>
 <body class="hold-transition sidebar-mini layout-fixed">
 
-<div id="app">
+<div id="app" v-cloak>
    <!-- BARRA SUPERIOR DE ACCESIBILIDAD Y PALETA DE COLORES (ODS 3) -->
   <div id="barraAccesibilidadMoose" class="bg-dark text-white py-1 px-3 d-flex flex-wrap justify-content-between align-items-center small">
     <div class="mb-1 mb-md-0">

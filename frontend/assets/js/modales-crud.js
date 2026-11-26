@@ -162,7 +162,246 @@ const MOOSE_MODALES = {
           </div>
         </div>
       `;
-    } else {
+    } else if (modulo === 'rutinas') {
+      const badgeDif = r.nivel_dificultad === 'Principiante / Adaptado'
+        ? 'badge-success'
+        : (r.nivel_dificultad === 'Intermedio' ? 'badge-warning' : 'badge-danger');
+      const badgeEst = r.estado === 'ACTIVA' ? 'badge-success' : (r.estado === 'PAUSADA' ? 'badge-warning' : 'badge-secondary');
+
+      let filasEjercicios = '';
+      (r.dias_entrenamiento || []).forEach(dia => {
+        (dia.ejercicios || []).forEach(ej => {
+          filasEjercicios += `
+            <tr>
+              <td><span class="badge badge-info">${dia.dia_semana}</span></td>
+              <td>
+                <strong>${ej.nombre}</strong>
+                ${ej.adaptacion_inclusiva ? `<br><small class="text-teal"><i class="fas fa-wheelchair mr-1"></i>${ej.adaptacion_inclusiva}</small>` : ''}
+              </td>
+              <td class="text-center"><span class="badge badge-light border">${ej.series} x ${ej.repeticiones}</span></td>
+              <td class="text-center">
+                ${ej.video_url ? `<a href="${ej.video_url}" target="_blank" class="btn btn-outline-danger btn-xs"><i class="fab fa-youtube mr-1"></i>Ver</a>` : '-'}
+              </td>
+            </tr>
+          `;
+        });
+      });
+
+      if (!filasEjercicios) {
+        filasEjercicios = '<tr><td colspan="4" class="text-center text-muted">No hay ejercicios registrados.</td></tr>';
+      }
+
+      contenidoHtml = `
+        <div class="d-flex justify-content-between align-items-center bg-light p-3 rounded border mb-3">
+          <div>
+            <span class="badge ${badgeDif} mr-1">${r.nivel_dificultad}</span>
+            <span class="badge ${badgeEst}">${r.estado}</span>
+            <h5 class="font-weight-bold text-teal mt-1 mb-0"><i class="fas fa-dumbbell mr-2"></i>${r.titulo}</h5>
+          </div>
+        </div>
+
+        <div class="row mb-3">
+          <div class="col-md-4 mb-2">
+            <div class="p-2 border rounded bg-light text-center h-100">
+              <small class="text-muted d-block">Cliente Asignado</small>
+              <strong>${r.cliente_id?.nombres || ''} ${r.cliente_id?.apellidos || ''}</strong>
+            </div>
+          </div>
+          <div class="col-md-4 mb-2">
+            <div class="p-2 border rounded bg-light text-center h-100">
+              <small class="text-muted d-block">Objetivo</small>
+              <strong class="text-teal">${r.objetivo}</strong>
+            </div>
+          </div>
+          <div class="col-md-4 mb-2">
+            <div class="p-2 border rounded bg-light text-center h-100">
+              <small class="text-muted d-block">Vigencia del Plan</small>
+              <strong>${new Date(r.fecha_inicio).toLocaleDateString('es-BO')} al ${new Date(r.fecha_fin).toLocaleDateString('es-BO')}</strong>
+            </div>
+          </div>
+        </div>
+
+        <h6 class="font-weight-bold text-dark mb-2"><i class="fas fa-list-ol text-teal mr-1"></i>Planificación de Ejercicios</h6>
+        <div class="table-responsive">
+          <table class="table table-bordered table-sm table-hover mb-0">
+            <thead class="thead-light">
+              <tr>
+                <th style="width: 100px;">Día</th>
+                <th>Ejercicio y Adaptación Inclusiva (ODS 3)</th>
+                <th class="text-center" style="width: 120px;">Series / Reps</th>
+                <th class="text-center" style="width: 80px;">Guía</th>
+              </tr>
+            </thead>
+            <tbody>${filasEjercicios}</tbody>
+          </table>
+        </div>
+      `;
+    } else if (modulo === 'alimentacion') {
+      const macro = r.macronutrientes || {};
+      const comidasHtml = (r.comidas && r.comidas.length > 0)
+        ? r.comidas.map(c => {
+            const icono = c.tiempo_comida === 'Desayuno' ? 'fa-coffee text-warning'
+              : (c.tiempo_comida === 'Almuerzo' ? 'fa-utensils text-success'
+              : (c.tiempo_comida === 'Cena' ? 'fa-moon text-primary' : 'fa-apple-alt text-danger'));
+            return `
+              <div class="list-group-item py-2 px-3">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <strong><i class="fas ${icono} mr-2"></i>${c.tiempo_comida}</strong>
+                  ${c.hora_sugerida ? `<span class="badge badge-light border"><i class="far fa-clock mr-1"></i>${c.hora_sugerida}</span>` : ''}
+                </div>
+                <p class="mb-0 small text-dark">${c.descripcion_menu}</p>
+              </div>
+            `;
+          }).join('')
+        : '<div class="list-group-item text-muted small">Sin tiempos de comida registrados.</div>';
+
+      contenidoHtml = `
+        <div class="d-flex justify-content-between align-items-center bg-light p-3 rounded border mb-3">
+          <div>
+            <span class="badge badge-success mb-1">Plan Nutricional Personalizado</span>
+            <h5 class="font-weight-bold text-teal mb-0"><i class="fas fa-apple-alt mr-2"></i>${r.nombre_plan}</h5>
+          </div>
+          <span class="badge badge-info p-2"><i class="fas fa-tint mr-1"></i>${r.litros_agua_diarios || 2.5} L agua/día</span>
+        </div>
+
+        <div class="mb-3 px-1 small">
+          <strong><i class="fas fa-user text-teal mr-1"></i>Cliente Asignado:</strong>
+          ${r.cliente_id?.nombres || ''} ${r.cliente_id?.apellidos || ''} (CI: ${r.cliente_id?.ci || '-'})
+        </div>
+
+        <div class="row text-center mb-3">
+          <div class="col-3">
+            <div class="p-2 border rounded bg-light">
+              <small class="text-muted d-block">Calorías/Día</small>
+              <strong class="h5 text-danger">${r.calorias_diarias_objetivo || 2000}</strong> <small>kcal</small>
+            </div>
+          </div>
+          <div class="col-3">
+            <div class="p-2 border rounded bg-light">
+              <small class="text-muted d-block">Proteínas</small>
+              <strong class="h5 text-primary">${macro.proteinas_g || 0} g</strong>
+            </div>
+          </div>
+          <div class="col-3">
+            <div class="p-2 border rounded bg-light">
+              <small class="text-muted d-block">Carbohidratos</small>
+              <strong class="h5 text-warning">${macro.carbohidratos_g || 0} g</strong>
+            </div>
+          </div>
+          <div class="col-3">
+            <div class="p-2 border rounded bg-light">
+              <small class="text-muted d-block">Grasas Salud.</small>
+              <strong class="h5 text-success">${macro.grasas_g || 50} g</strong>
+            </div>
+          </div>
+        </div>
+
+        <h6 class="font-weight-bold text-dark mb-2"><i class="fas fa-concierge-bell text-teal mr-1"></i>Distribución de Comidas Diarias</h6>
+        <div class="list-group shadow-sm">${comidasHtml}</div>
+      `;
+    } else if (modulo === 'bitacora') {
+      const fechaReg = r.fecha_registro ? new Date(r.fecha_registro).toLocaleDateString('es-BO', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) : 'Fecha reciente';
+      const badgeAnimo = ['Excelente', 'Bueno'].includes(r.estado_animo)
+        ? 'badge-success'
+        : (r.estado_animo === 'Neutral' ? 'badge-info' : 'badge-warning');
+      const pctRutina = r.porcentaje_rutina_completada ?? 0;
+      const pctDieta = r.porcentaje_dieta_cumplida ?? 0;
+
+      contenidoHtml = `
+        <div class="d-flex justify-content-between align-items-center bg-light p-3 rounded border mb-3">
+          <div>
+            <small class="text-muted text-uppercase font-weight-bold d-block"><i class="far fa-calendar-check mr-1"></i>${fechaReg}</small>
+            <h5 class="font-weight-bold text-teal mb-0"><i class="fas fa-chart-line mr-2"></i>Seguimiento de Progreso Integral</h5>
+          </div>
+          <span class="badge ${badgeAnimo} p-2">Ánimo: ${r.estado_animo || 'Bueno'}</span>
+        </div>
+
+        <div class="mb-3 px-1 small">
+          <strong><i class="fas fa-user text-teal mr-1"></i>Cliente:</strong>
+          ${r.cliente_id?.nombres || ''} ${r.cliente_id?.apellidos || ''} (CI: ${r.cliente_id?.ci || '-'})
+        </div>
+
+        <div class="row text-center mb-3">
+          <div class="col-4">
+            <div class="p-2 border rounded bg-light">
+              <small class="text-muted d-block">Peso Registrado</small>
+              <strong class="h5 text-dark">${r.peso_actual_kg || '-'} kg</strong>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-2 border rounded bg-light">
+              <small class="text-muted d-block">Nivel Energía</small>
+              <strong class="h5 text-warning">${r.nivel_energia || 8} / 10</strong>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="p-2 border rounded bg-light">
+              <small class="text-muted d-block">Horas de Sueño</small>
+              <strong class="h5 text-primary">${r.horas_sueno || 7.5} hrs</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="card bg-light border mb-3">
+          <div class="card-body py-3 small">
+            <label class="font-weight-bold mb-1">Cumplimiento de Rutina Física (${pctRutina}%):</label>
+            <div class="progress mb-2" style="height: 18px;">
+              <div class="progress-bar bg-teal bg-success font-weight-bold" style="width: ${pctRutina}%;">${pctRutina}%</div>
+            </div>
+            <label class="font-weight-bold mb-1">Cumplimiento de Plan Nutricional (${pctDieta}%):</label>
+            <div class="progress mb-0" style="height: 18px;">
+              <div class="progress-bar bg-info font-weight-bold" style="width: ${pctDieta}%;">${pctDieta}%</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="alert alert-light border py-2 px-3 small mb-2">
+          <strong><i class="fas fa-comment-dots text-teal mr-1"></i>Notas y Sensaciones del Cliente:</strong><br>
+          ${r.notas_cliente || 'Sin observaciones registradas por el cliente.'}
+        </div>
+
+        <div class="alert alert-info py-2 px-3 small mb-0">
+          <strong><i class="fas fa-user-tie mr-1"></i>Retroalimentación Técnica del Entrenador:</strong><br>
+          ${r.retroalimentacion_entrenador || 'Pendiente de revisión por el especialista.'}
+        </div>
+      `;
+    } 
+    
+    else if (modulo === 'recursos') {
+      const urlEmbed = this.convertirYoutubeEmbed(r.url_media);
+      const esVideo = r.tipo_recurso === 'Video' || urlEmbed.includes('embed');
+      const reproductorHtml = esVideo
+        ? `<div class="embed-responsive embed-responsive-16by9 rounded shadow-sm border mb-2">
+             <iframe class="embed-responsive-item" src="${urlEmbed}" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+           </div>
+           <div class="text-right mb-3">
+             <a href="${r.url_media}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-danger btn-xs">
+               <i class="fab fa-youtube mr-1"></i> Abrir directamente en YouTube
+             </a>
+           </div>`
+        : `<div class="text-center mb-3">
+             <img src="${r.url_media || r.imagen_portada}" class="img-fluid rounded shadow-sm border" style="max-height: 360px;" alt="${r.titulo}">
+           </div>`;
+
+      contenidoHtml = `
+        <div class="d-flex justify-content-between align-items-center bg-light p-3 rounded border mb-3">
+          <div>
+            <span class="badge badge-primary mr-1">${r.tipo_recurso}</span>
+            <span class="badge badge-info mr-1">${r.categoria}</span>
+            <span class="badge ${r.destacado_en_inicio !== false ? 'badge-success' : 'badge-secondary'}">
+              ${r.destacado_en_inicio !== false ? 'Visible en Sitio Web Público' : 'Solo Panel Interno'}
+            </span>
+            <h5 class="font-weight-bold text-teal mt-1 mb-0">${r.titulo}</h5>
+          </div>
+        </div>
+        ${reproductorHtml}
+        <div class="alert alert-light border py-2 px-3 small mb-0">
+          <strong><i class="fas fa-align-left text-teal mr-1"></i>Descripción y Guía Inclusiva (ODS 3):</strong><br>
+          ${r.descripcion || 'Recurso educativo de salud y bienestar.'}
+        </div>
+      `;
+    } 
+    else {
       const filas = Object.entries(r)
         .filter(([k, v]) => !['_id', '__v', 'password'].includes(k) && v !== null && v !== '')
         .map(([k, v]) => {
@@ -257,6 +496,60 @@ const MOOSE_MODALES = {
       $('#inputQrUrl, #inputMontoBs, #inputMesPago').on('input', actualizarPreviewQr);
     }
 
+    // Constructor dinámico de ejercicios con jQuery en Rutinas
+    if (modulo === 'rutinas') {
+      $('#btnAgregarFilaEj').off('click').on('click', () => {
+        const nuevaFila = `
+          <div class="card bg-light border mb-2 p-2 fila-ejercicio-rutina">
+            <div class="row align-items-center">
+              <div class="col-md-3 form-group mb-1">
+                <label class="small font-weight-bold mb-0">Día</label>
+                <select class="form-control form-control-sm rut-dia">
+                  <option>Lunes</option><option>Martes</option><option>Miércoles</option><option>Jueves</option><option>Viernes</option><option>Sábado</option>
+                </select>
+              </div>
+              <div class="col-md-6 form-group mb-1">
+                <label class="small font-weight-bold mb-0">Nombre del Ejercicio *</label>
+                <input type="text" class="form-control form-control-sm rut-nombre" placeholder="Ej. Caminata rápida / Estiramiento" required>
+              </div>
+              <div class="col-md-3 form-group mb-1 text-right">
+                <button type="button" class="btn btn-danger btn-xs mt-3 btn-quitar-ej"><i class="fas fa-trash mr-1"></i>Quitar</button>
+              </div>
+              <div class="col-md-3 col-6 form-group mb-0">
+                <label class="small font-weight-bold mb-0">Series</label>
+                <input type="number" class="form-control form-control-sm rut-series" value="3" min="1">
+              </div>
+              <div class="col-md-3 col-6 form-group mb-0">
+                <label class="small font-weight-bold mb-0">Repeticiones</label>
+                <input type="text" class="form-control form-control-sm rut-reps" value="12 reps">
+              </div>
+              <div class="col-md-6 form-group mb-0">
+                <label class="small font-weight-bold mb-0">Adaptación Inclusiva (ODS 3)</label>
+                <input type="text" class="form-control form-control-sm rut-adapt" value="Control postural sin impacto">
+              </div>
+            </div>
+          </div>
+        `;
+        $('#contenedorEjerciciosRutina').append(nuevaFila);
+      });
+
+      $('#contenedorEjerciciosRutina').off('click', '.btn-quitar-ej').on('click', '.btn-quitar-ej', function () {
+        if ($('.fila-ejercicio-rutina').length > 1) {
+          $(this).closest('.fila-ejercicio-rutina').remove();
+        } else {
+          Swal.fire('Aviso', 'La rutina debe conservar al menos un ejercicio.', 'info');
+        }
+      });
+    }
+
+    if (modulo === 'recursos') {
+      const actualizarPreviewMedia = () => {
+        const portada = $('#inputPortadaRecurso').val().trim() || 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600';
+        $('#imgPreviewRecurso').attr('src', portada);
+      };
+      $('#inputPortadaRecurso').on('input', actualizarPreviewMedia);
+    }
+
     $('#formCrudDinamico').off('submit').on('submit', async (e) => {
       e.preventDefault();
       await this.procesarEnvio(modulo, registro, appVue);
@@ -266,6 +559,12 @@ const MOOSE_MODALES = {
   extraerId(campo) {
     if (!campo) return '';
     return typeof campo === 'object' ? campo._id : campo;
+  },
+  convertirYoutubeEmbed(url) {
+    if (!url) return '';
+    const regExp = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+    const match = url.match(regExp);
+    return match ? `https://www.youtube-nocookie.com/embed/${match[1]}?rel=0` : url;
   },
 
   generarCamposPorModulo(modulo, r, appVue) {
@@ -612,238 +911,333 @@ const MOOSE_MODALES = {
     }
 
     // 4. MÓDULO RUTINAS DE EJERCICIO
+    // 4. MÓDULO RUTINAS DE EJERCICIO (MULTI-EJERCICIO DINÁMICO CON JQUERY)
     if (modulo === 'rutinas') {
       const fIni = r.fecha_inicio ? new Date(r.fecha_inicio).toISOString().split('T')[0] : new Date().toISOString().split('T')[0];
       const fFin = r.fecha_fin ? new Date(r.fecha_fin).toISOString().split('T')[0] : new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0];
-      const primerDia = r.dias_entrenamiento?.[0] || {};
-      const primerEj = primerDia.ejercicios?.[0] || {};
+
+      const listaInicial = [];
+      (r.dias_entrenamiento || []).forEach(d => {
+        (d.ejercicios || []).forEach(ej => {
+          listaInicial.push({ dia: d.dia_semana, ...ej });
+        });
+      });
+
+      if (listaInicial.length === 0) {
+        listaInicial.push({
+          dia: 'Lunes',
+          nombre: 'Sentadilla asistida + Respiración diafragmática',
+          series: 3,
+          repeticiones: '12 reps',
+          video_url: 'https://www.youtube.com/watch?v=g_tea8ZNk5A',
+          adaptacion_inclusiva: 'Ejecución controlada sin impacto articular'
+        });
+      }
+
+      const tarjetasEjercicios = listaInicial.map(item => `
+        <div class="card bg-light border mb-2 p-2 fila-ejercicio-rutina">
+          <div class="row align-items-center">
+            <div class="col-md-3 form-group mb-1">
+              <label class="small font-weight-bold mb-0">Día</label>
+              <select class="form-control form-control-sm rut-dia">
+                ${['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'].map(d => `<option ${item.dia === d ? 'selected' : ''}>${d}</option>`).join('')}
+              </select>
+            </div>
+            <div class="col-md-6 form-group mb-1">
+              <label class="small font-weight-bold mb-0">Nombre del Ejercicio *</label>
+              <input type="text" class="form-control form-control-sm rut-nombre" value="${item.nombre || ''}" required>
+            </div>
+            <div class="col-md-3 form-group mb-1 text-right">
+              <button type="button" class="btn btn-danger btn-xs mt-3 btn-quitar-ej"><i class="fas fa-trash mr-1"></i>Quitar</button>
+            </div>
+            <div class="col-md-3 col-6 form-group mb-0">
+              <label class="small font-weight-bold mb-0">Series</label>
+              <input type="number" class="form-control form-control-sm rut-series" value="${item.series || 3}" min="1">
+            </div>
+            <div class="col-md-3 col-6 form-group mb-0">
+              <label class="small font-weight-bold mb-0">Repeticiones</label>
+              <input type="text" class="form-control form-control-sm rut-reps" value="${item.repeticiones || '12 reps'}">
+            </div>
+            <div class="col-md-6 form-group mb-0">
+              <label class="small font-weight-bold mb-0">Adaptación Inclusiva (ODS 3)</label>
+              <input type="text" class="form-control form-control-sm rut-adapt" value="${item.adaptacion_inclusiva || 'Ejecución controlada sin impacto articular'}">
+            </div>
+          </div>
+        </div>
+      `).join('');
 
       return `
-        <div class="row">
-          <div class="col-md-6 form-group">
-            <label class="small font-weight-bold">Cliente Asignado *</label>
-            <select name="cliente_id" class="form-control form-control-sm" required>
-              <option value="">-- Seleccione Cliente --</option>
-              ${opcionesClientes}
-            </select>
+        <div class="card border-secondary mb-3">
+          <div class="card-header bg-light py-2 font-weight-bold text-teal">
+            <i class="fas fa-dumbbell mr-1"></i> 1. Datos Generales de la Rutina
           </div>
-          <div class="col-md-6 form-group">
-            <label class="small font-weight-bold">Título de la Rutina *</label>
-            <input type="text" name="titulo" class="form-control form-control-sm" value="${r.titulo || ''}" required>
-          </div>
-          <div class="col-md-6 form-group">
-            <label class="small font-weight-bold">Objetivo *</label>
-            <input type="text" name="objetivo" class="form-control form-control-sm" value="${r.objetivo || 'Acondicionamiento físico y reducción de estrés'}" required>
-          </div>
-          <div class="col-md-6 form-group">
-            <label class="small font-weight-bold">Nivel de Dificultad *</label>
-            <select name="nivel_dificultad" class="form-control form-control-sm">
-              <option value="Principiante / Adaptado" ${r.nivel_dificultad === 'Principiante / Adaptado' ? 'selected' : ''}>Principiante / Adaptado (Inclusivo)</option>
-              <option value="Intermedio" ${r.nivel_dificultad === 'Intermedio' ? 'selected' : ''}>Intermedio</option>
-              <option value="Avanzado" ${r.nivel_dificultad === 'Avanzado' ? 'selected' : ''}>Avanzado</option>
-            </select>
-          </div>
-          <div class="col-md-4 form-group">
-            <label class="small font-weight-bold">Fecha Inicio *</label>
-            <input type="date" name="fecha_inicio" class="form-control form-control-sm" value="${fIni}" required>
-          </div>
-          <div class="col-md-4 form-group">
-            <label class="small font-weight-bold">Fecha Fin *</label>
-            <input type="date" name="fecha_fin" class="form-control form-control-sm" value="${fFin}" required>
-          </div>
-          <div class="col-md-4 form-group">
-            <label class="small font-weight-bold">Estado *</label>
-            <select name="estado" class="form-control form-control-sm">
-              <option value="ACTIVA" ${r.estado === 'ACTIVA' ? 'selected' : ''}>ACTIVA</option>
-              <option value="PAUSADA" ${r.estado === 'PAUSADA' ? 'selected' : ''}>PAUSADA</option>
-              <option value="FINALIZADA" ${r.estado === 'FINALIZADA' ? 'selected' : ''}>FINALIZADA</option>
-            </select>
-          </div>
-        </div>
-        <h6 class="text-teal font-weight-bold border-bottom pb-1 mt-2">Ejercicio Principal de la Sesión</h6>
-        <div class="row">
-          <div class="col-md-4 form-group">
-            <label class="small font-weight-bold">Día</label>
-            <select name="dia_semana" class="form-control form-control-sm">
-              <option>Lunes</option><option>Martes</option><option>Miércoles</option><option>Jueves</option><option>Viernes</option><option>Sábado</option>
-            </select>
-          </div>
-          <div class="col-md-8 form-group">
-            <label class="small font-weight-bold">Nombre del Ejercicio *</label>
-            <input type="text" name="ejercicio_nombre" class="form-control form-control-sm" value="${primerEj.nombre || 'Sentadilla asistida + Respiración diafragmática'}" required>
-          </div>
-          <div class="col-md-3 form-group">
-            <label class="small font-weight-bold">Series</label>
-            <input type="number" name="series" class="form-control form-control-sm" value="${primerEj.series || 3}">
-          </div>
-          <div class="col-md-3 form-group">
-            <label class="small font-weight-bold">Repeticiones</label>
-            <input type="text" name="repeticiones" class="form-control form-control-sm" value="${primerEj.repeticiones || '12 reps'}">
-          </div>
-          <div class="col-md-6 form-group">
-            <label class="small font-weight-bold">URL Video Demostrativo</label>
-            <input type="url" name="video_url" class="form-control form-control-sm" value="${primerEj.video_url || 'https://www.youtube.com/watch?v=g_tea8ZNk5A'}">
-          </div>
-          <div class="col-md-12 form-group mb-0">
-            <label class="small font-weight-bold">Adaptación Inclusiva (ODS 3)</label>
-            <input type="text" name="adaptacion_inclusiva" class="form-control form-control-sm" value="${primerEj.adaptacion_inclusiva || 'Ejecución controlada sin impacto articular'}">
+          <div class="card-body py-3">
+            <div class="row">
+              <div class="col-md-6 form-group">
+                <label class="small font-weight-bold">Cliente Asignado *</label>
+                <select name="cliente_id" class="form-control form-control-sm" required>
+                  <option value="">-- Seleccione Cliente --</option>
+                  ${opcionesClientes}
+                </select>
+              </div>
+              <div class="col-md-6 form-group">
+                <label class="small font-weight-bold">Título de la Rutina *</label>
+                <input type="text" name="titulo" class="form-control form-control-sm" value="${r.titulo || ''}" placeholder="Ej. Acondicionamiento Funcional" required>
+              </div>
+              <div class="col-md-6 form-group">
+                <label class="small font-weight-bold">Objetivo *</label>
+                <input type="text" name="objetivo" class="form-control form-control-sm" value="${r.objetivo || 'Acondicionamiento físico y reducción de estrés'}" required>
+              </div>
+              <div class="col-md-6 form-group">
+                <label class="small font-weight-bold">Nivel de Dificultad *</label>
+                <select name="nivel_dificultad" class="form-control form-control-sm">
+                  <option value="Principiante / Adaptado" ${r.nivel_dificultad === 'Principiante / Adaptado' ? 'selected' : ''}>Principiante / Adaptado (Inclusivo)</option>
+                  <option value="Intermedio" ${r.nivel_dificultad === 'Intermedio' ? 'selected' : ''}>Intermedio</option>
+                  <option value="Avanzado" ${r.nivel_dificultad === 'Avanzado' ? 'selected' : ''}>Avanzado</option>
+                </select>
+              </div>
+              <div class="col-md-4 form-group mb-0">
+                <label class="small font-weight-bold">Fecha Inicio *</label>
+                <input type="date" name="fecha_inicio" class="form-control form-control-sm" value="${fIni}" required>
+              </div>
+              <div class="col-md-4 form-group mb-0">
+                <label class="small font-weight-bold">Fecha Fin *</label>
+                <input type="date" name="fecha_fin" class="form-control form-control-sm" value="${fFin}" required>
+              </div>
+              <div class="col-md-4 form-group mb-0">
+                <label class="small font-weight-bold">Estado *</label>
+                <select name="estado" class="form-control form-control-sm">
+                  <option value="ACTIVA" ${r.estado === 'ACTIVA' ? 'selected' : ''}>ACTIVA</option>
+                  <option value="PAUSADA" ${r.estado === 'PAUSADA' ? 'selected' : ''}>PAUSADA</option>
+                  <option value="FINALIZADA" ${r.estado === 'FINALIZADA' ? 'selected' : ''}>FINALIZADA</option>
+                </select>
+              </div>
+            </div>
           </div>
         </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="text-teal font-weight-bold mb-0"><i class="fas fa-list-ol mr-1"></i>2. Ejercicios Asignados</h6>
+          <button type="button" id="btnAgregarFilaEj" class="btn btn-outline-success btn-xs font-weight-bold">
+            <i class="fas fa-plus mr-1"></i> Agregar Ejercicio
+          </button>
+        </div>
+        <div id="contenedorEjerciciosRutina">${tarjetasEjercicios}</div>
       `;
     }
 
     // 5. MÓDULO PLANES DE ALIMENTACIÓN
+    // 5. MÓDULO PLANES DE ALIMENTACIÓN (DISEÑO POR TARJETAS Y MACROS)
     if (modulo === 'alimentacion') {
-      const desayuno = r.comidas?.[0]?.descripcion_menu || 'Avena cocida con fruta picada y té verde';
-      const almuerzo = r.comidas?.[1]?.descripcion_menu || 'Pechuga de pollo a la plancha, quinua y ensalada verde';
-      const cena = r.comidas?.[2]?.descripcion_menu || 'Crema de verduras y tortilla de claras';
+      const buscarComida = (tipo, defecto) => {
+        const encontrada = (r.comidas || []).find(c => c.tiempo_comida === tipo);
+        return encontrada ? encontrada.descripcion_menu : defecto;
+      };
+
+      const desayuno = buscarComida('Desayuno', 'Avena cocida con plátano/manzana picada, 2 huevos revueltos y té verde sin azúcar');
+      const merienda = buscarComida('Merienda', 'Yogurt natural descremado con un puñado de almendras o frutos secos');
+      const almuerzo = buscarComida('Almuerzo', 'Pechuga de pollo a la plancha, porción de quinua real y ensalada fresca con aceite de oliva');
+      const cena = buscarComida('Cena', 'Crema ligera de verduras al vapor y filete de pescado o tortilla de claras');
 
       return `
-        <div class="row">
-          <div class="col-md-6 form-group">
-            <label class="small font-weight-bold">Cliente Asignado *</label>
-            <select name="cliente_id" class="form-control form-control-sm" required>
-              <option value="">-- Seleccione Cliente --</option>
-              ${opcionesClientes}
-            </select>
+        <div class="card border-secondary mb-3">
+          <div class="card-header bg-light py-2 font-weight-bold text-teal">
+            <i class="fas fa-apple-alt mr-1"></i> 1. Asignación y Objetivos Nutricionales
           </div>
-          <div class="col-md-6 form-group">
-            <label class="small font-weight-bold">Nombre del Plan Nutricional *</label>
-            <input type="text" name="nombre_plan" class="form-control form-control-sm" value="${r.nombre_plan || ''}" required>
+          <div class="card-body py-3">
+            <div class="row">
+              <div class="col-md-6 form-group">
+                <label class="small font-weight-bold">Cliente Asignado *</label>
+                <select name="cliente_id" class="form-control form-control-sm" required>
+                  <option value="">-- Seleccione Cliente --</option>
+                  ${opcionesClientes}
+                </select>
+              </div>
+              <div class="col-md-6 form-group">
+                <label class="small font-weight-bold">Nombre del Plan Nutricional *</label>
+                <input type="text" name="nombre_plan" class="form-control form-control-sm" value="${r.nombre_plan || ''}" placeholder="Ej. Plan Equilibrado Vitalidad ODS 3" required>
+              </div>
+              <div class="col-md-3 col-6 form-group mb-0">
+                <label class="small font-weight-bold">Calorías / Día *</label>
+                <input type="number" name="calorias_diarias_objetivo" class="form-control form-control-sm" value="${r.calorias_diarias_objetivo || 2000}" required>
+              </div>
+              <div class="col-md-2 col-6 form-group mb-0">
+                <label class="small font-weight-bold">Proteínas (g)</label>
+                <input type="number" name="proteinas_g" class="form-control form-control-sm" value="${r.macronutrientes?.proteinas_g || 130}">
+              </div>
+              <div class="col-md-2 col-4 form-group mb-0">
+                <label class="small font-weight-bold">Carbos (g)</label>
+                <input type="number" name="carbohidratos_g" class="form-control form-control-sm" value="${r.macronutrientes?.carbohidratos_g || 220}">
+              </div>
+              <div class="col-md-2 col-4 form-group mb-0">
+                <label class="small font-weight-bold">Grasas (g)</label>
+                <input type="number" name="grasas_g" class="form-control form-control-sm" value="${r.macronutrientes?.grasas_g || 55}">
+              </div>
+              <div class="col-md-3 col-4 form-group mb-0">
+                <label class="small font-weight-bold">Agua (Litros)</label>
+                <input type="number" step="0.1" name="litros_agua_diarios" class="form-control form-control-sm" value="${r.litros_agua_diarios || 2.5}">
+              </div>
+            </div>
           </div>
-          <div class="col-md-3 form-group">
-            <label class="small font-weight-bold">Calorías/Día *</label>
-            <input type="number" name="calorias_diarias_objetivo" class="form-control form-control-sm" value="${r.calorias_diarias_objetivo || 2000}" required>
+        </div>
+
+        <div class="card border-success mb-0">
+          <div class="card-header bg-success text-white py-2 font-weight-bold">
+            <i class="fas fa-utensils mr-1"></i> 2. Distribución de Menús Diarios
           </div>
-          <div class="col-md-3 form-group">
-            <label class="small font-weight-bold">Proteínas (g)</label>
-            <input type="number" name="proteinas_g" class="form-control form-control-sm" value="${r.macronutrientes?.proteinas_g || 130}">
-          </div>
-          <div class="col-md-3 form-group">
-            <label class="small font-weight-bold">Carbohidratos (g)</label>
-            <input type="number" name="carbohidratos_g" class="form-control form-control-sm" value="${r.macronutrientes?.carbohidratos_g || 220}">
-          </div>
-          <div class="col-md-3 form-group">
-            <label class="small font-weight-bold">Agua Diaria (L)</label>
-            <input type="number" step="0.1" name="litros_agua_diarios" class="form-control form-control-sm" value="${r.litros_agua_diarios || 2.5}">
-          </div>
-          <div class="col-md-12 form-group">
-            <label class="small font-weight-bold">Desayuno Sugerido *</label>
-            <input type="text" name="menu_desayuno" class="form-control form-control-sm" value="${desayuno}" required>
-          </div>
-          <div class="col-md-12 form-group">
-            <label class="small font-weight-bold">Almuerzo Sugerido *</label>
-            <input type="text" name="menu_almuerzo" class="form-control form-control-sm" value="${almuerzo}" required>
-          </div>
-          <div class="col-md-12 form-group mb-0">
-            <label class="small font-weight-bold">Cena Sugerida *</label>
-            <input type="text" name="menu_cena" class="form-control form-control-sm" value="${cena}" required>
+          <div class="card-body py-3">
+            <div class="form-group">
+              <label class="small font-weight-bold"><i class="fas fa-coffee text-warning mr-1"></i>Desayuno Sugerido (07:30) *</label>
+              <input type="text" name="menu_desayuno" class="form-control form-control-sm" value="${desayuno}" required>
+            </div>
+            <div class="form-group">
+              <label class="small font-weight-bold"><i class="fas fa-apple-alt text-danger mr-1"></i>Merienda Saludable (10:30)</label>
+              <input type="text" name="menu_merienda" class="form-control form-control-sm" value="${merienda}">
+            </div>
+            <div class="form-group">
+              <label class="small font-weight-bold"><i class="fas fa-utensils text-success mr-1"></i>Almuerzo Sugerido (13:00) *</label>
+              <input type="text" name="menu_almuerzo" class="form-control form-control-sm" value="${almuerzo}" required>
+            </div>
+            <div class="form-group mb-0">
+              <label class="small font-weight-bold"><i class="fas fa-moon text-primary mr-1"></i>Cena Sugerida (19:30) *</label>
+              <input type="text" name="menu_cena" class="form-control form-control-sm" value="${cena}" required>
+            </div>
           </div>
         </div>
       `;
     }
-
     // 6. MÓDULO BITÁCORA DE PROGRESO
+    // 6. MÓDULO BITÁCORA DE PROGRESO (DISEÑO POR TARJETAS Y ODS 3)
     if (modulo === 'bitacora') {
       const esCliente = appVue.usuarioActual.rol === 'CLIENTE';
+      const animos = ['Excelente', 'Bueno', 'Neutral', 'Cansado', 'Estresado'];
+
       return `
-        <div class="row">
-          ${!esCliente ? `
-            <div class="col-md-12 form-group">
-              <label class="small font-weight-bold">Cliente *</label>
-              <select name="cliente_id" class="form-control form-control-sm" required>
-                <option value="">-- Seleccione Cliente --</option>
-                ${opcionesClientes}
-              </select>
+        <div class="card border-secondary mb-3">
+          <div class="card-header bg-light py-2 font-weight-bold text-teal">
+            <i class="fas fa-weight mr-1"></i> 1. Métricas Físicas y Porcentaje de Cumplimiento
+          </div>
+          <div class="card-body py-3">
+            <div class="row">
+              ${!esCliente ? `
+                <div class="col-md-12 form-group">
+                  <label class="small font-weight-bold">Cliente Evaluado *</label>
+                  <select name="cliente_id" class="form-control form-control-sm" required>
+                    <option value="">-- Seleccione Cliente --</option>
+                    ${opcionesClientes}
+                  </select>
+                </div>
+              ` : ''}
+              <div class="col-md-4 form-group mb-0">
+                <label class="small font-weight-bold">Peso Actual (kg) *</label>
+                <input type="number" step="0.1" name="peso_actual_kg" class="form-control form-control-sm" value="${r.peso_actual_kg || ''}" placeholder="Ej. 68.5" required>
+              </div>
+              <div class="col-md-4 form-group mb-0">
+                <label class="small font-weight-bold">% Rutina Completada *</label>
+                <input type="number" min="0" max="100" name="porcentaje_rutina_completada" class="form-control form-control-sm" value="${r.porcentaje_rutina_completada ?? 100}" required>
+              </div>
+              <div class="col-md-4 form-group mb-0">
+                <label class="small font-weight-bold">% Dieta Cumplida *</label>
+                <input type="number" min="0" max="100" name="porcentaje_dieta_cumplida" class="form-control form-control-sm" value="${r.porcentaje_dieta_cumplida ?? 90}" required>
+              </div>
             </div>
-          ` : ''}
-          <div class="col-md-4 form-group">
-            <label class="small font-weight-bold">Peso Actual (kg) *</label>
-            <input type="number" step="0.1" name="peso_actual_kg" class="form-control form-control-sm" value="${r.peso_actual_kg || ''}" required>
           </div>
-          <div class="col-md-4 form-group">
-            <label class="small font-weight-bold">% Rutina Completada *</label>
-            <input type="number" min="0" max="100" name="porcentaje_rutina_completada" class="form-control form-control-sm" value="${r.porcentaje_rutina_completada ?? 100}" required>
+        </div>
+
+        <div class="card border-info mb-0">
+          <div class="card-header bg-info text-white py-2 font-weight-bold">
+            <i class="fas fa-smile-beam mr-1"></i> 2. Bienestar Integral (ODS 3) y Seguimiento
           </div>
-          <div class="col-md-4 form-group">
-            <label class="small font-weight-bold">% Dieta Cumplida *</label>
-            <input type="number" min="0" max="100" name="porcentaje_dieta_cumplida" class="form-control form-control-sm" value="${r.porcentaje_dieta_cumplida ?? 90}" required>
-          </div>
-          <div class="col-md-4 form-group">
-            <label class="small font-weight-bold">Estado de Ánimo (ODS 3) *</label>
-            <select name="estado_animo" class="form-control form-control-sm">
-              <option value="Excelente" ${r.estado_animo === 'Excelente' ? 'selected' : ''}>Excelente</option>
-              <option value="Bueno" ${r.estado_animo === 'Bueno' ? 'selected' : ''}>Bueno</option>
-              <option value="Neutral" ${r.estado_animo === 'Neutral' ? 'selected' : ''}>Neutral</option>
-              <option value="Cansado" ${r.estado_animo === 'Cansado' ? 'selected' : ''}>Cansado</option>
-              <option value="Estresado" ${r.estado_animo === 'Estresado' ? 'selected' : ''}>Estresado</option>
-            </select>
-          </div>
-          <div class="col-md-4 form-group">
-            <label class="small font-weight-bold">Nivel Energía (1-10)</label>
-            <input type="number" min="1" max="10" name="nivel_energia" class="form-control form-control-sm" value="${r.nivel_energia || 8}">
-          </div>
-          <div class="col-md-4 form-group">
-            <label class="small font-weight-bold">Horas de Sueño</label>
-            <input type="number" step="0.5" name="horas_sueno" class="form-control form-control-sm" value="${r.horas_sueno || 7.5}">
-          </div>
-          <div class="col-md-12 form-group">
-            <label class="small font-weight-bold">Notas / Sensaciones del Cliente</label>
-            <textarea name="notas_cliente" class="form-control form-control-sm" rows="2">${r.notas_cliente || ''}</textarea>
-          </div>
-          ${!esCliente ? `
-            <div class="col-md-12 form-group mb-0">
-              <label class="small font-weight-bold text-primary">Retroalimentación del Entrenador</label>
-              <textarea name="retroalimentacion_entrenador" class="form-control form-control-sm" rows="2">${r.retroalimentacion_entrenador || ''}</textarea>
+          <div class="card-body py-3">
+            <div class="row">
+              <div class="col-md-4 form-group">
+                <label class="small font-weight-bold">Estado de Ánimo *</label>
+                <select name="estado_animo" class="form-control form-control-sm">
+                  ${animos.map(a => `<option value="${a}" ${r.estado_animo === a ? 'selected' : ''}>${a}</option>`).join('')}
+                </select>
+              </div>
+              <div class="col-md-4 form-group">
+                <label class="small font-weight-bold">Nivel de Energía (1 al 10)</label>
+                <select name="nivel_energia" class="form-control form-control-sm">
+                  ${[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map(n => `<option value="${n}" ${(r.nivel_energia || 8) == n ? 'selected' : ''}>${n} / 10</option>`).join('')}
+                </select>
+              </div>
+              <div class="col-md-4 form-group">
+                <label class="small font-weight-bold">Horas de Sueño</label>
+                <input type="number" step="0.5" min="1" max="16" name="horas_sueno" class="form-control form-control-sm" value="${r.horas_sueno || 7.5}">
+              </div>
+              <div class="col-md-12 form-group ${esCliente ? 'mb-0' : ''}">
+                <label class="small font-weight-bold">Notas / Sensaciones Físicas y Emocionales</label>
+                <textarea name="notas_cliente" class="form-control form-control-sm" rows="2" placeholder="¿Cómo te sentiste durante los ejercicios y comidas de hoy?">${r.notas_cliente || ''}</textarea>
+              </div>
+              ${!esCliente ? `
+                <div class="col-md-12 form-group mb-0">
+                  <label class="small font-weight-bold text-primary"><i class="fas fa-user-tie mr-1"></i>Retroalimentación del Entrenador</label>
+                  <textarea name="retroalimentacion_entrenador" class="form-control form-control-sm" rows="2" placeholder="Recomendaciones técnicas o ajustes para la siguiente sesión...">${r.retroalimentacion_entrenador || ''}</textarea>
+                </div>
+              ` : ''}
             </div>
-          ` : ''}
+          </div>
         </div>
       `;
     }
 
     // 7. MÓDULO GALERÍA MULTIMEDIA
+    // 7. MÓDULO GALERÍA MULTIMEDIA (CON VISTA PREVIA Y PUBLICACIÓN EN SITIO WEB)
     if (modulo === 'recursos') {
+      const portadaDefecto = r.imagen_portada || 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600';
       return `
-        <div class="row">
-          <div class="col-md-8 form-group">
-            <label class="small font-weight-bold">Título del Recurso *</label>
-            <input type="text" name="titulo" class="form-control form-control-sm" value="${r.titulo || ''}" required>
+        <div class="row align-items-center">
+          <div class="col-md-8">
+            <div class="row">
+              <div class="col-md-12 form-group">
+                <label class="small font-weight-bold">Título del Recurso o Video *</label>
+                <input type="text" name="titulo" class="form-control form-control-sm" value="${r.titulo || ''}" placeholder="Ej. Estiramiento Lumbar y Respiración Guiada" required>
+              </div>
+              <div class="col-md-6 form-group">
+                <label class="small font-weight-bold">Tipo de Recurso *</label>
+                <select name="tipo_recurso" class="form-control form-control-sm">
+                  <option value="Video" ${r.tipo_recurso === 'Video' ? 'selected' : ''}>Video (YouTube / Enlace)</option>
+                  <option value="Imagen / Infografía" ${r.tipo_recurso === 'Imagen / Infografía' ? 'selected' : ''}>Imagen / Infografía</option>
+                  <option value="Guía de Lectura Fácil" ${r.tipo_recurso === 'Guía de Lectura Fácil' ? 'selected' : ''}>Guía de Lectura Fácil</option>
+                </select>
+              </div>
+              <div class="col-md-6 form-group">
+                <label class="small font-weight-bold">Categoría ODS 3 *</label>
+                <select name="categoria" class="form-control form-control-sm">
+                  <option value="Ejercicio Físico" ${r.categoria === 'Ejercicio Físico' ? 'selected' : ''}>Ejercicio Físico</option>
+                  <option value="Salud Mental y Mindfulness" ${r.categoria === 'Salud Mental y Mindfulness' ? 'selected' : ''}>Salud Mental y Mindfulness</option>
+                  <option value="Nutrición Saludable" ${r.categoria === 'Nutrición Saludable' ? 'selected' : ''}>Nutrición Saludable</option>
+                  <option value="Rehabilitación Inclusiva" ${r.categoria === 'Rehabilitación Inclusiva' ? 'selected' : ''}>Rehabilitación Inclusiva</option>
+                </select>
+              </div>
+              <div class="col-md-12 form-group">
+                <label class="small font-weight-bold">URL del Video (YouTube) o Recurso *</label>
+                <input type="url" name="url_media" class="form-control form-control-sm" value="${r.url_media || ''}" placeholder="https://www.youtube.com/watch?v=..." required>
+              </div>
+              <div class="col-md-7 form-group">
+                <label class="small font-weight-bold">URL Imagen de Portada</label>
+                <input id="inputPortadaRecurso" type="url" name="imagen_portada" class="form-control form-control-sm" value="${portadaDefecto}">
+              </div>
+              <div class="col-md-5 form-group">
+                <label class="small font-weight-bold text-success">Publicar en Sitio Web *</label>
+                <select name="destacado_en_inicio" class="form-control form-control-sm font-weight-bold">
+                  <option value="true" ${r.destacado_en_inicio !== false ? 'selected' : ''}>Sí (Visible en Web Pública)</option>
+                  <option value="false" ${r.destacado_en_inicio === false ? 'selected' : ''}>No (Solo Panel Interno)</option>
+                </select>
+              </div>
+              <div class="col-md-12 form-group mb-0">
+                <label class="small font-weight-bold">Descripción *</label>
+                <textarea name="descripcion" class="form-control form-control-sm" rows="2" required>${r.descripcion || ''}</textarea>
+              </div>
+            </div>
           </div>
-          <div class="col-md-4 form-group">
-            <label class="small font-weight-bold">Tipo de Recurso *</label>
-            <select name="tipo_recurso" class="form-control form-control-sm">
-              <option value="Video" ${r.tipo_recurso === 'Video' ? 'selected' : ''}>Video</option>
-              <option value="Imagen / Infografía" ${r.tipo_recurso === 'Imagen / Infografía' ? 'selected' : ''}>Imagen / Infografía</option>
-              <option value="Guía de Lectura Fácil" ${r.tipo_recurso === 'Guía de Lectura Fácil' ? 'selected' : ''}>Guía de Lectura Fácil</option>
-            </select>
-          </div>
-          <div class="col-md-6 form-group">
-            <label class="small font-weight-bold">Categoría *</label>
-            <select name="categoria" class="form-control form-control-sm">
-              <option value="Ejercicio Físico" ${r.categoria === 'Ejercicio Físico' ? 'selected' : ''}>Ejercicio Físico</option>
-              <option value="Salud Mental y Mindfulness" ${r.categoria === 'Salud Mental y Mindfulness' ? 'selected' : ''}>Salud Mental y Mindfulness</option>
-              <option value="Nutrición Saludable" ${r.categoria === 'Nutrición Saludable' ? 'selected' : ''}>Nutrición Saludable</option>
-              <option value="Rehabilitación Inclusiva" ${r.categoria === 'Rehabilitación Inclusiva' ? 'selected' : ''}>Rehabilitación Inclusiva</option>
-            </select>
-          </div>
-          <div class="col-md-6 form-group">
-            <label class="small font-weight-bold">URL del Video o Recurso *</label>
-            <input type="url" name="url_media" class="form-control form-control-sm" value="${r.url_media || ''}" required>
-          </div>
-          <div class="col-md-8 form-group">
-            <label class="small font-weight-bold">URL Imagen de Portada</label>
-            <input type="url" name="imagen_portada" class="form-control form-control-sm" value="${r.imagen_portada || 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600'}">
-          </div>
-          <div class="col-md-4 form-group">
-            <label class="small font-weight-bold">Visible en Inicio Público</label>
-            <select name="destacado_en_inicio" class="form-control form-control-sm">
-              <option value="true" ${r.destacado_en_inicio !== false ? 'selected' : ''}>Sí (Público)</option>
-              <option value="false" ${r.destacado_en_inicio === false ? 'selected' : ''}>No (Solo interno)</option>
-            </select>
-          </div>
-          <div class="col-md-12 form-group mb-0">
-            <label class="small font-weight-bold">Descripción *</label>
-            <textarea name="descripcion" class="form-control form-control-sm" rows="2" required>${r.descripcion || ''}</textarea>
+          <div class="col-md-4 text-center border-left mt-3 mt-md-0">
+            <span class="badge badge-info mb-2">Vista Previa Portada</span>
+            <div class="p-2 bg-white border rounded shadow-sm">
+              <img id="imgPreviewRecurso" src="${portadaDefecto}" class="img-fluid rounded" style="max-height: 165px; object-fit: cover;" alt="Portada">
+            </div>
+            <small class="text-muted d-block mt-2">Se sincroniza automáticamente con la sección Multimedia del portal público.</small>
           </div>
         </div>
       `;
@@ -929,6 +1323,25 @@ const MOOSE_MODALES = {
 
     if (modulo === 'rutinas') {
       endpointBase = '/rutinas';
+      const mapaDias = {};
+
+      $('.fila-ejercicio-rutina').each(function () {
+        const dia = $(this).find('.rut-dia').val();
+        const nombre = $(this).find('.rut-nombre').val().trim();
+        if (!nombre) return;
+
+        if (!mapaDias[dia]) {
+          mapaDias[dia] = { dia_semana: dia, enfoque_dia: formData.objetivo, ejercicios: [] };
+        }
+        mapaDias[dia].ejercicios.push({
+          nombre,
+          series: Number($(this).find('.rut-series').val() || 3),
+          repeticiones: $(this).find('.rut-reps').val().trim() || '12 reps',
+          video_url: 'https://www.youtube.com/watch?v=g_tea8ZNk5A',
+          adaptacion_inclusiva: $(this).find('.rut-adapt').val().trim() || 'Ejecución controlada'
+        });
+      });
+
       payload = {
         cliente_id: formData.cliente_id,
         titulo: formData.titulo,
@@ -937,17 +1350,7 @@ const MOOSE_MODALES = {
         fecha_inicio: formData.fecha_inicio,
         fecha_fin: formData.fecha_fin,
         estado: formData.estado,
-        dias_entrenamiento: [{
-          dia_semana: formData.dia_semana,
-          enfoque_dia: formData.objetivo,
-          ejercicios: [{
-            nombre: formData.ejercicio_nombre,
-            series: Number(formData.series || 3),
-            repeticiones: formData.repeticiones,
-            video_url: formData.video_url,
-            adaptacion_inclusiva: formData.adaptacion_inclusiva
-          }]
-        }]
+        dias_entrenamiento: Object.values(mapaDias)
       };
     }
 
@@ -957,12 +1360,17 @@ const MOOSE_MODALES = {
         cliente_id: formData.cliente_id,
         nombre_plan: formData.nombre_plan,
         calorias_diarias_objetivo: Number(formData.calorias_diarias_objetivo),
-        macronutrientes: { proteinas_g: Number(formData.proteinas_g || 0), carbohidratos_g: Number(formData.carbohidratos_g || 0), grasas_g: 50 },
-        litros_agua_diarios: Number(formData.litros_agua_diarios || 2),
+        macronutrientes: {
+          proteinas_g: Number(formData.proteinas_g || 0),
+          carbohidratos_g: Number(formData.carbohidratos_g || 0),
+          grasas_g: Number(formData.grasas_g || 50)
+        },
+        litros_agua_diarios: Number(formData.litros_agua_diarios || 2.5),
         comidas: [
-          { tiempo_comida: 'Desayuno', descripcion_menu: formData.menu_desayuno },
-          { tiempo_comida: 'Almuerzo', descripcion_menu: formData.menu_almuerzo },
-          { tiempo_comida: 'Cena', descripcion_menu: formData.menu_cena }
+          { tiempo_comida: 'Desayuno', hora_sugerida: '07:30', descripcion_menu: formData.menu_desayuno },
+          { tiempo_comida: 'Merienda', hora_sugerida: '10:30', descripcion_menu: formData.menu_merienda },
+          { tiempo_comida: 'Almuerzo', hora_sugerida: '13:00', descripcion_menu: formData.menu_almuerzo },
+          { tiempo_comida: 'Cena', hora_sugerida: '19:30', descripcion_menu: formData.menu_cena }
         ]
       };
     }
